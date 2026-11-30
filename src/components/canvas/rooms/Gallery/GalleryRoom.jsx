@@ -42,6 +42,14 @@ const FALLBACK_PROJECTS = [
         painted: 'textures/gallery/proj-smart-matching_painted.webp',
         url: 'https://github.com/yousefsassy/Smart-Matching-app',
         description: 'A matching platform built around a Top 3 ranking engine powered by Gemini and CatBoost, with 6+ structured attributes, 3 user roles and 10+ features.',
+        highlights: [
+            'Analyzed user and business needs during the discovery phase and translated them into functional requirements and product features.',
+            'Defined and prioritized requirements and use cases with a team of 5 using Agile and Scrum, from needs analysis through implementation.',
+            'Designed a Top 3 ranking engine based on Gemini and CatBoost, extracting 6+ structured attributes to automate matching.',
+            'Developed a platform with 10+ features and 3 roles, aligning technical implementation with identified user and business needs.'
+        ],
+        stack: ['Gemini', 'CatBoost', 'React', 'Node.js'],
+        skills: ['Agile', 'Scrum', 'Product Engineering', 'Requirements Analysis', 'AI Matching'],
         techStack: ['textures/gallery/geminilogo.webp', 'textures/gallery/catboostlogo.webp', 'textures/gallery/reactlogo.webp', 'textures/gallery/nodelogo.webp']
     },
     {
@@ -52,6 +60,11 @@ const FALLBACK_PROJECTS = [
         painted: 'textures/gallery/proj-req-grader_painted.webp',
         url: 'https://github.com/turkiasma/Requirement-quality-grader',
         description: 'An LLM-as-a-Judge pipeline that evaluates software requirements against five quality criteria, with bias and reliability checks.',
+        highlights: [
+            'Built a software requirements evaluation pipeline using an LLM-as-a-Judge to assess five quality criteria scored from 0 to 5.',
+            'Contributed to a structured evaluation framework and a dataset of 150 software requirements, comparing the scores of two models.',
+            'Implemented position and verbosity bias tests, plus agreement, error, and cost metrics to analyze evaluation reliability.'
+        ],
         stack: ['Python', 'LLM', 'Prompt Engineering'],
         skills: ['LLM-as-a-Judge', 'Evaluation Framework', 'Bias Testing', 'Cost & Agreement Metrics'],
         techStack: ['textures/gallery/pythonlogo.webp', 'textures/gallery/geminilogo.webp', 'textures/gallery/datalogo.webp']
@@ -63,6 +76,11 @@ const FALLBACK_PROJECTS = [
         painted: 'textures/gallery/proj-researchlens_painted.webp',
         url: 'https://github.com/yousefsassy/ResearchLens',
         description: 'A RAG research assistant combining BM25 and BGE embeddings with Reciprocal Rank Fusion, citation checks and grounded answers.',
+        highlights: [
+            'Designed a document research assistant combining BM25 and BGE embeddings to retrieve information from scientific publications.',
+            'Combined lexical and semantic search through Reciprocal Rank Fusion (RRF) to select relevant passages.',
+            'Implemented source-grounded answer generation, citation verification, and abstention when evidence is insufficient.'
+        ],
         stack: ['Python', 'BM25', 'BGE', 'RAG'],
         skills: ['Hybrid Retrieval', 'Reciprocal Rank Fusion', 'Citation Verification', 'Abstention'],
         techStack: ['textures/gallery/pythonlogo.webp', 'textures/gallery/datalogo.webp', 'textures/gallery/sklogo.webp']
@@ -74,6 +92,13 @@ const FALLBACK_PROJECTS = [
         painted: 'textures/gallery/proj-ai-ecommerce_painted.webp',
         url: 'https://github.com/emna9/web',
         description: 'A full-stack ecommerce platform with multi-role management, REST APIs and JWT auth, plus a LangGraph agent for product recommendations.',
+        highlights: [
+            'Developed a full-stack e-commerce platform with multi-role management, REST APIs, and JWT authentication using React.js, Node.js, and MongoDB.',
+            'Designed an LLM-powered assistant for product recommendations using LangGraph agents and multi-step workflows.',
+            'Built data pipelines for document parsing and unstructured data extraction from product descriptions and customer reviews to feed the AI engine.'
+        ],
+        stack: ['React.js', 'Node.js', 'Express.js', 'MongoDB', 'LangGraph', 'JWT'],
+        skills: ['Full Stack', 'REST APIs', 'JWT Auth', 'LLM Agents', 'Data Pipelines'],
         techStack: ['textures/gallery/reactlogo.webp', 'textures/gallery/nodelogo.webp', 'textures/gallery/mongologo.webp', 'textures/gallery/langgraphlogo.webp']
     },
     {
@@ -83,6 +108,13 @@ const FALLBACK_PROJECTS = [
         painted: 'textures/gallery/proj-mental-health_painted.webp',
         url: 'https://github.com/emna9',
         description: 'A complete machine learning pipeline — data preparation, exploratory analysis, feature engineering and evaluation of 4 models with an interactive results dashboard.',
+        highlights: [
+            'Prepared data, ran exploratory analysis, engineered features, and evaluated 4 models using Accuracy, Precision, Recall, and F1-score.',
+            'Compared model performance and adjusted the decision threshold.',
+            'Created an interactive dashboard to facilitate result interpretation.'
+        ],
+        stack: ['Python', 'Scikit-learn', 'Pandas', 'Data Analysis'],
+        skills: ['Machine Learning', 'Feature Engineering', 'Model Evaluation', 'Data Visualization'],
         techStack: ['textures/gallery/pythonlogo.webp', 'textures/gallery/sklogo.webp', 'textures/gallery/datalogo.webp']
     }
 ];
