@@ -119,8 +119,6 @@ const FALLBACK_PROJECTS = [
     }
 ];
 
-const GAP = 2.5;
-
 // Zmień te wartości aby dopasować proporcje ptaka (legacy ratio 1.41)
 const BIRD_WIDTH = 0.49;
 const BIRD_HEIGHT = 0.35;
@@ -194,11 +192,41 @@ const GalleryRoom = ({ showRoom, onReady, isExiting, isWarmup, projectsData, var
         }
     }, [showRoom, isWarmup, isTeleporting]);
 
+    const buildCardOverlay = (project) => {
+        let description = project.description || '';
+        if (project.role && project.period) {
+            description = description.replace(/^[^.]+[.]\s*/, '');
+        }
+
+        return {
+            layout: 'card_details',
+            title: project.cardTitle ? project.cardTitle.replace(/\n/g, ' ') : project.title,
+            label: variant === 'experience' ? 'EXPERIENCE' : 'PROJECT',
+            platformConfig: {
+                label: variant === 'experience' ? 'EXPERIENCE RECORD' : 'PROJECT DOSSIER'
+            },
+            role: project.role,
+            period: project.period,
+            description,
+            highlights: project.highlights || [],
+            stack: project.stack || [],
+            skills: project.skills || [],
+            url: project.url || null
+        };
+    };
+
     const handleCardClick = async (clickedIndex) => {
         if (globalIsAnimating) return;
 
         // Unlock inspect achievement
         unlockAchievement('gallery_inspect');
+
+        // Projects and Experience expand into a spacious paper document.
+        // Awards and extracurricular keep their original flip-card behavior.
+        if (variant === 'gallery' || variant === 'experience') {
+            openOverlay(buildCardOverlay(projects[clickedIndex]));
+            return;
+        }
 
         if (selectedCard === clickedIndex) {
             setGlobalIsAnimating(true);
@@ -265,85 +293,66 @@ const GalleryRoom = ({ showRoom, onReady, isExiting, isWarmup, projectsData, var
         return () => mq.removeEventListener('change', handleHoverChange);
     }, []);
 
-    // Load all project front textures in a flat array
-    const textureUrls = activeProjects.map(p => p.front);
-    const projectTextures = useTexture(textureUrls);
+    // Projects and Experience use the new archival paper card. Awards and
+    // extracurricular keep their original illustrated cards.
+    const isVintage = variant === 'gallery' || variant === 'experience';
+    const gap = isVintage ? 3.1 : 2.5;
 
-    // Load painted textures only on desktop, fallback to front if mobile/touch
-    const paintedUrls = activeProjects.map(p => (canHover && p.painted) ? p.painted : p.front);
-    const paintedTextures = useTexture(paintedUrls);
-
-    // Load the universal back texture and the button texture conditionally
-    const backTextureRaw = useTexture(canHover ? 'textures/gallery/tylkartki_painted.webp' : 'textures/gallery/tylkartki.webp');
+    const vintageFrontTexture = useTexture('textures/gallery/card-front-vintage.webp');
+    const vintageBackTexture = useTexture('textures/gallery/card-back-vintage.webp');
+    const classicFrontTextures = useTexture(activeProjects.map((p) => p.front));
+    const classicPaintedTextures = useTexture(activeProjects.map((p) => p.painted || p.front));
+    const classicBackTexture = useTexture(canHover ? 'textures/gallery/tylkartki_painted.webp' : 'textures/gallery/tylkartki.webp');
     const overlayTextureRaw = useTexture(canHover ? 'textures/gallery/przyciskdotylukartki_painted.webp' : 'textures/gallery/przyciskdotylukartki.webp');
 
-    // Preload tech stack logos to prevent stuttering on first flip
-    // We use the same conditional logic: painted on desktop, regular on touch
-    const allLogos = useMemo(() => {
-        const names = [
-            'csslogo', 'elementorlogo', 'firebaselogo', 'htmllogo',
-            'jslogo', 'netlifylogo', 'phplogo', 'reactlogo',
-            'tailwindlogo', 'wordpresslogo', 'pythonlogo', 'nodelogo',
-            'mongologo', 'sklogo', 'geminilogo', 'catboostlogo', 'langgraphlogo', 'datalogo'
-        ];
-        return names.map(name => {
-            if (!canHover) return `textures/gallery/${name}.webp`;
-            if (name === 'csslogo') return `textures/gallery/css3logo_painted.webp`;
-            return `textures/gallery/${name}_painted.webp`;
-        });
-    }, [canHover]);
-    
-    useTexture(allLogos);
-
-    // Construct the full list of projects (repeated) with textures attached
+    // Construct the full list of projects (repeated) with the right textures attached
     const projects = useMemo(() => {
+        [
+            vintageFrontTexture,
+            vintageBackTexture,
+            classicBackTexture,
+            overlayTextureRaw,
+            ...(classicFrontTextures || []),
+            ...(classicPaintedTextures || [])
+        ].forEach((texture) => {
+            if (texture) texture.colorSpace = THREE.SRGBColorSpace;
+        });
+
         return Array.from({ length: cardCount }).map((_, i) => {
             const projectIndex = i % activeProjects.length;
             const projectData = activeProjects[projectIndex];
-
-            // Extract front texture
-            const frontTex = projectTextures[projectIndex];
-            const paintedTex = paintedTextures[projectIndex];
-
-            // Configure textures
-            if (frontTex) {
-                frontTex.colorSpace = THREE.SRGBColorSpace;
-                // frontTex.encoding = THREE.sRGBEncoding;
-            }
-            if (paintedTex) {
-                paintedTex.colorSpace = THREE.SRGBColorSpace;
-            }
-            if (backTextureRaw) {
-                backTextureRaw.colorSpace = THREE.SRGBColorSpace;
-            }
-            if (overlayTextureRaw) {
-                overlayTextureRaw.colorSpace = THREE.SRGBColorSpace;
-            }
-
-            // Map tech stack logos to the correct version (painted or regular)
-            const techStack = (projectData.techStack || []).map(path => {
-                if (!canHover) return path; // Keep regular
-                const name = path.split('/').pop().replace('.webp', '');
-                if (name === 'csslogo') return 'textures/gallery/css3logo_painted.webp';
-                return `textures/gallery/${name}_painted.webp`;
-            });
+            const frontTex = isVintage ? vintageFrontTexture : classicFrontTextures[projectIndex];
+            const paintedTex = isVintage
+                ? null
+                : (canHover ? classicPaintedTextures[projectIndex] : classicFrontTextures[projectIndex]);
 
             return {
                 ...projectData,
                 index: i,
                 frontTexture: frontTex,
-                paintedTexture: (paintedTex !== frontTex && canHover) ? paintedTex : null,
-                backTexture: backTextureRaw,
+                paintedTexture: (!isVintage && paintedTex && paintedTex !== frontTex) ? paintedTex : null,
+                backTexture: isVintage ? vintageBackTexture : classicBackTexture,
                 buttonTexture: overlayTextureRaw,
-                techStack: techStack
+                techStack: projectData.techStack || []
             };
         });
-    }, [projectTextures, backTextureRaw, overlayTextureRaw]);
+    }, [
+        vintageFrontTexture,
+        vintageBackTexture,
+        classicFrontTextures,
+        classicPaintedTextures,
+        classicBackTexture,
+        overlayTextureRaw,
+        canHover,
+        isVintage,
+        cardCount,
+        activeProjects
+    ]);
 
     // Function to scroll to a specific project index
     const scrollToIndex = (index, onComplete) => {
-        const totalWidth = cardCount * GAP;
-        const targetScrollValue = index * GAP;
+        const totalWidth = cardCount * gap;
+        const targetScrollValue = index * gap;
         const currentScrollValue = currentScroll.current;
 
         let diff = targetScrollValue - currentScrollValue;
@@ -561,6 +570,7 @@ const GalleryRoom = ({ showRoom, onReady, isExiting, isWarmup, projectsData, var
                             project={project}
                             clothespinTexture={clothespinTexture}
                             total={cardCount}
+                            gap={gap}
                             variant={variant}
                             currentScroll={currentScroll}
                             materials={materials}
@@ -736,7 +746,7 @@ const FlyingBird = ({ texture }) => {
 };
 
 // Sub-component for individual project cards
-const ProjectCard = memo(forwardRef(({ index, project, clothespinTexture, currentScroll, materials, curve, isSelected, scrollToIndex, onClick, isMobile, isTransitioning, paintProgress, roomOrigin, total, variant, onAwardImageClick }, ref) => {
+const ProjectCard = memo(forwardRef(({ index, project, clothespinTexture, currentScroll, materials, curve, isSelected, scrollToIndex, onClick, isMobile, isTransitioning, paintProgress, roomOrigin, total, gap, variant, onAwardImageClick }, ref) => {
     const cardRef = useRef();
     const paperRef = useRef(); // Ref for the moving part (Paper)
     const materialRef = useRef();
@@ -744,11 +754,10 @@ const ProjectCard = memo(forwardRef(({ index, project, clothespinTexture, curren
     const buttonGroupRef = useRef(); // Ref for the interactive back button
     const detailsGroupRef = useRef(); // Ref for the project details on the back
     const techStackGroupRef = useRef(); // Ref for the tech stack section on the back
-    const stackSkillsFrontRef = useRef(); // Ref for the stack/skills block on the card front
+    const frontExtrasRef = useRef(); // Kicker, summary, tags on the vintage card front
     const detailsTextRef1 = useRef();
     const detailsTextRef2 = useRef();
     const techTextRef = useRef();
-    const stackSkillsFrontTextRef = useRef();
     const openTextRef = useRef();
     const [hovered, setHovered] = useState(false);
     const [btnHovered, setBtnHovered] = useState(false);
@@ -762,6 +771,18 @@ const ProjectCard = memo(forwardRef(({ index, project, clothespinTexture, curren
     // Audio Ref
     const paperAudioRef = useRef();
     const { globalVolume, isMuted } = useAudio();
+
+    const isVintageCard = variant === 'gallery' || variant === 'experience';
+    const cardWidth = isVintageCard ? 2.1 : 1.5;
+    const cardHeight = isVintageCard ? 2.7 : 2.0;
+    const paperBaseY = isVintageCard ? -1.45 : -1.1;
+    const displayTitle = project.cardTitle || project.title;
+    const frontSummary = project.role && project.period
+        ? (project.description || '').replace(/^[^.]+[.]\s*/, '')
+        : (project.description || '');
+    const frontTags = (project.stack && project.stack.length > 0
+        ? project.stack.slice(0, 4)
+        : (project.skills || []).slice(0, 4)).join(' · ');
 
     const playPaperSound = () => {
         if (paperAudioRef.current) {
@@ -795,7 +816,7 @@ const ProjectCard = memo(forwardRef(({ index, project, clothespinTexture, curren
                     }
                 });
 
-                const localBaseY = -1.1;
+                const localBaseY = paperBaseY;
 
                 timeline.to(paperRef.current.position, {
                     y: localBaseY + 0.6,
@@ -882,7 +903,7 @@ const ProjectCard = memo(forwardRef(({ index, project, clothespinTexture, curren
 
                     if (materialRef.current) materialRef.current.bend = 0;
 
-                    const localBaseY = -1.1;
+                    const localBaseY = paperBaseY;
 
                     timeline.to(paperRef.current.position, {
                         y: localBaseY - 0.5,
@@ -1022,9 +1043,13 @@ const ProjectCard = memo(forwardRef(({ index, project, clothespinTexture, curren
                 applyOpacity(detailsTextRef1);
                 applyOpacity(detailsTextRef2);
                 applyOpacity(techTextRef);
-                applyOpacity(stackSkillsFrontTextRef);
                 applyOpacity(openTextRef);
             }
+        }
+
+        // Reveal the extra front matter once the paper has painted in.
+        if (frontExtrasRef.current && paintProgress) {
+            frontExtrasRef.current.visible = paintProgress.value >= 0.85;
         }
 
         // --- Zrównaj pozycję tekstu Z z animacją zaginania i falowania kartki (PRZÓD) ---
@@ -1106,28 +1131,11 @@ const ProjectCard = memo(forwardRef(({ index, project, clothespinTexture, curren
             techStackGroupRef.current.rotation.x = Math.PI + Math.atan(dz_dy);
         }
 
-        // --- Zrównaj pozycję sekcji Stack & Skills (front) ---
-        if (stackSkillsFrontRef.current && materialRef.current) {
-            const y = stackSkillsFrontRef.current.position.y;
-            const uBend = materialRef.current.bend;
-            const uWindStrength = materialRef.current.windStrength || 0;
-            const uTime = state.clock.getElapsedTime();
-
-            const bendAmount = Math.pow(y, 2.0) * uBend;
-            const totalWind = 0.02 + uWindStrength;
-            const flutter = Math.sin(uTime * 2.0 + y * 2.0) * totalWind * (1.0 + Math.abs(uBend * 3.0));
-
-            stackSkillsFrontRef.current.position.z = bendAmount + flutter + 0.02;
-            stackSkillsFrontRef.current.rotation.x = Math.atan(
-                2.0 * y * uBend + 2.0 * Math.cos(uTime * 2.0 + y * 2.0) * totalWind * (1.0 + Math.abs(uBend * 3.0))
-            );
-        }
-
         // Skip position updates ONLY during flip animation, NOT during scroll
         if (isAnimating || isSelected) return;
 
-        const totalWidth = total * GAP;
-        let rawX = (index * GAP) - currentScroll.current;
+        const totalWidth = total * gap;
+        let rawX = (index * gap) - currentScroll.current;
         const halfWidth = totalWidth / 2;
         let displayX = ((rawX + halfWidth) % totalWidth + totalWidth) % totalWidth - halfWidth;
 
@@ -1141,13 +1149,17 @@ const ProjectCard = memo(forwardRef(({ index, project, clothespinTexture, curren
         const time = state.clock.getElapsedTime();
         const wind = variant === 'awards' ? 0 : Math.sin(time * swaySpeed.current + swayOffset.current) * 0.05;
 
-        cardRef.current.rotation.z = wind;
+        const hovering = isVintageCard && hovered && !isSelected;
+        cardRef.current.rotation.z = wind + (hovering ? 0.025 : 0);
         cardRef.current.rotation.x = 0;
 
         // Visibility Check (fade out if too far)
         const dist = Math.abs(displayX);
         const scale = THREE.MathUtils.clamp(1 - (dist / 50), 0.7, 1);
-        cardRef.current.scale.setScalar(scale);
+        const targetScale = scale * (hovering ? 1.045 : 1);
+        cardRef.current.scale.x = THREE.MathUtils.lerp(cardRef.current.scale.x, targetScale, 0.18);
+        cardRef.current.scale.y = THREE.MathUtils.lerp(cardRef.current.scale.y, targetScale, 0.18);
+        cardRef.current.scale.z = THREE.MathUtils.lerp(cardRef.current.scale.z, targetScale, 0.18);
     });
 
     return (
@@ -1199,10 +1211,10 @@ const ProjectCard = memo(forwardRef(({ index, project, clothespinTexture, curren
             {/* The Paper / Card hanging down - This moves independently now */}
             <group
                 ref={paperRef}
-                position={[0, -1.1, 0]}
+                position={[0, paperBaseY, 0]}
             >
                 <mesh>
-                    <planeGeometry args={[1.5, 2, 16, 16]} />
+                    <planeGeometry args={[cardWidth, cardHeight, 16, 16]} />
                     <PaperMaterial
                         ref={materialRef}
                         color="#ffffff"
@@ -1222,6 +1234,7 @@ const ProjectCard = memo(forwardRef(({ index, project, clothespinTexture, curren
                     ref={buttonGroupRef}
                     position={[0, 0.75, 0]}
                     rotation={[Math.PI, 0, 0]}
+                    visible={isSelected}
                 >
                     {/* Warstwa 1: Wizualna ramka przycisku (bez eventów) */}
                     <mesh>
@@ -1294,6 +1307,7 @@ const ProjectCard = memo(forwardRef(({ index, project, clothespinTexture, curren
                     ref={detailsGroupRef}
                     position={[0, variant === 'awards' ? -0.78 : -0.5, 0]}
                     rotation={[Math.PI, 0, 0]}
+                    visible={isSelected}
                 >
                     <Text
                         ref={detailsTextRef1}
@@ -1367,39 +1381,19 @@ const ProjectCard = memo(forwardRef(({ index, project, clothespinTexture, curren
                     )}
                 </group>
 
-                {/* === SEKCJA TECH STACK NA PLECACH KARTKI === */}
-                {variant === 'gallery' && (
+                {/* === SEKCJA TECH STACK NA PLECACH KARTKI (now keyword chips) === */}
+                {variant !== 'awards' && (project.stack?.length || project.skills?.length) && (
                 <group
                     ref={techStackGroupRef}
                     position={[0, 0.30, 0]} // Pomiędzy Project Details a przyciskiem Open Project
                     rotation={[Math.PI, 0, 0]}
+                    visible={isSelected}
                 >
-                    <Text
-                        ref={techTextRef}
-                        position={[0, 0.15, 0.01]}
-                        fontSize={0.08}
-                        color="#1c1c1c"
-                        font="fonts/CabinSketch-Bold.ttf"
-                        anchorX="center"
-                        anchorY="middle"
-                        fillOpacity={0} // Start hidden
-                    >
-                        TECH STACK
-                    </Text>
-
-                    {/* Kontener na loga układane poziomo */}
-                    <group position={[0, -0.05, 0.01]}>
-                        {project.techStack && project.techStack.map((logoPath, idx) => {
-                            // Rozstawienie kwadracików (4 sztuki wyśrodkowane)
-                            const spacing = 0.30;
-                            const startX = -((project.techStack.length - 1) * spacing) / 2;
-                            const xPos = startX + (idx * spacing);
-
-                            return (
-                                <TechStackLogo key={idx} path={logoPath} position={[xPos, 0, 0]} />
-                            );
-                        })}
-                    </group>
+                    <CardChips
+                        stack={project.stack || []}
+                        skills={project.skills || []}
+                        paintProgress={paintProgress}
+                    />
                 </group>
                 )}
 
@@ -1419,35 +1413,80 @@ const ProjectCard = memo(forwardRef(({ index, project, clothespinTexture, curren
                 {variant !== 'awards' && (
                     <Text
                         ref={textRef}
-                        position={[0, 0.7, 0]} // Tylko dwa pierwsze parametry [X, Y] mają tutaj znaczenie
-                        fontSize={0.20}
+                        position={[0, isVintageCard ? 0.78 : 0.7, 0]}
+                        fontSize={isVintageCard ? (displayTitle.replace(/\n/g, ' ').length > 24 ? 0.17 : 0.22) : 0.20}
                         color="#1c1c1c"
                         font="fonts/CabinSketch-Bold.ttf"
                         anchorX="center"
                         anchorY="middle"
+                        maxWidth={isVintageCard ? 1.9 : undefined}
+                        lineHeight={isVintageCard ? 1.06 : undefined}
+                        textAlign={isVintageCard ? 'center' : undefined}
                         fillOpacity={0} // Start hidden
                     >
-                        {project.cardTitle || project.title}
+                        {displayTitle}
                     </Text>
                 )}
 
-                {/* === STACK & SKILLS AT THE BOTTOM OF THE CARD FRONT === */}
-                {variant === 'gallery' && project.stack && project.skills && (
-                    <group ref={stackSkillsFrontRef} position={[0, -0.50, 0]}>
+                {isVintageCard && (
+                    <group ref={frontExtrasRef} position={[0, 0, 0.03]} visible={false}>
                         <Text
-                            ref={stackSkillsFrontTextRef}
-                            position={[0, 0, 0.01]}
-                            fontSize={0.064}
-                            color="#1c1c1c"
+                            position={[0, 1.06, 0]}
+                            fontSize={0.055}
+                            color="#805B46"
                             font="fonts/CabinSketch-Bold.ttf"
                             anchorX="center"
                             anchorY="middle"
-                            maxWidth={1.28}
-                            lineHeight={1.18}
-                            textAlign="center"
-                            fillOpacity={0}
+                            letterSpacing={0.12}
                         >
-                            {`STACK · ${project.stack.join(' · ')}\nSKILLS · ${project.skills.join(' · ')}`}
+                            {variant === 'experience' ? 'EXPERIENCE RECORD' : 'PROJECT DOSSIER'}
+                        </Text>
+
+                        <mesh position={[0, 0.52, 0]}>
+                            <planeGeometry args={[1.2, 0.006]} />
+                            <meshBasicMaterial color="#B8A995" transparent opacity={0.7} />
+                        </mesh>
+
+                        <Text
+                            position={[0, 0.2, 0]}
+                            fontSize={0.075}
+                            color="#3B2B25"
+                            font="fonts/CabinSketch-Bold.ttf"
+                            anchorX="center"
+                            anchorY="top"
+                            maxWidth={1.7}
+                            lineHeight={1.35}
+                            textAlign="center"
+                        >
+                            {frontSummary}
+                        </Text>
+
+                        {frontTags && (
+                            <Text
+                                position={[0, -0.58, 0]}
+                                fontSize={0.052}
+                                color="#632B3B"
+                                font="fonts/CabinSketch-Bold.ttf"
+                                anchorX="center"
+                                anchorY="middle"
+                                maxWidth={1.75}
+                                lineHeight={1.2}
+                                textAlign="center"
+                            >
+                                {frontTags}
+                            </Text>
+                        )}
+
+                        <Text
+                            position={[0, -1.1, 0]}
+                            fontSize={0.045}
+                            color="#805B46"
+                            font="fonts/CabinSketch-Bold.ttf"
+                            anchorX="center"
+                            anchorY="middle"
+                            letterSpacing={0.1}
+                        >
+                            CLICK TO OPEN
                         </Text>
                     </group>
                 )}
@@ -1464,6 +1503,120 @@ const ProjectCard = memo(forwardRef(({ index, project, clothespinTexture, curren
         </group>
     );
 }));
+
+
+// Small hand-drawn "chip" box (champagne fill + walnut border + maroon text)
+const Chip = forwardRef(({ label, position }, ref) => {
+    const width = Math.min(0.78, Math.max(0.3, label.length * 0.046 + 0.16));
+    const height = 0.15;
+    const borderRef = useRef();
+    const bgRef = useRef();
+    const textRef = useRef();
+
+    useImperativeHandle(ref, () => ({
+        setOpacity(o) {
+            [borderRef, bgRef].forEach((r) => {
+                if (r.current) {
+                    r.current.material.opacity = o;
+                    r.current.material.transparent = true;
+                }
+            });
+            if (textRef.current) {
+                textRef.current.fillOpacity = o;
+                if (textRef.current.material) {
+                    textRef.current.material.opacity = o;
+                    textRef.current.material.transparent = true;
+                }
+            }
+        }
+    }));
+
+    return (
+        <group position={position}>
+            <mesh ref={borderRef} position={[0, 0, -0.004]}>
+                <planeGeometry args={[width + 0.018, height + 0.018]} />
+                <meshBasicMaterial color="#805B46" transparent />
+            </mesh>
+            <mesh ref={bgRef} position={[0, 0, -0.002]}>
+                <planeGeometry args={[width, height]} />
+                <meshBasicMaterial color="#D8C9B2" transparent />
+            </mesh>
+            <Text
+                ref={textRef}
+                position={[0, 0, 0.004]}
+                fontSize={0.05}
+                color="#422A28"
+                font="fonts/CabinSketch-Bold.ttf"
+                anchorX="center"
+                anchorY="middle"
+            >
+                {label}
+            </Text>
+        </group>
+    );
+});
+
+// Renders stack + skill keywords as a wrapped flow of chips on the card front
+const CardChips = ({ stack = [], skills = [], paintProgress }) => {
+    const groupRef = useRef();
+    const chipRefs = useRef([]);
+
+    useFrame(() => {
+        const p = paintProgress?.value ?? 1;
+        const o = p >= 1 ? 1 : THREE.MathUtils.clamp((p - 0.3) * 2.0, 0.0, 1.0);
+        chipRefs.current.forEach((chip) => chip?.setOpacity?.(o));
+    });
+
+    const all = [...(stack || []), ...(skills || [])];
+    if (!all.length) return null;
+
+    const gap = 0.1;
+    const maxRowWidth = 1.7;
+    const chipWidth = (label) => Math.min(0.78, Math.max(0.3, label.length * 0.046 + 0.16));
+
+    // Wrap chips into rows that fit the card width
+    const rows = [];
+    let currentRow = [];
+    let currentWidth = 0;
+    all.forEach((label) => {
+        const w = chipWidth(label) + gap;
+        if (currentRow.length && currentWidth + w > maxRowWidth) {
+            rows.push(currentRow);
+            currentRow = [label];
+            currentWidth = w;
+        } else {
+            currentRow.push(label);
+            currentWidth += w;
+        }
+    });
+    if (currentRow.length) rows.push(currentRow);
+
+    let flatIndex = 0;
+
+    return (
+        <group ref={groupRef}>
+            {rows.map((row, rowIdx) => {
+                const widths = row.map(chipWidth);
+                const total = widths.reduce((a, b) => a + b, 0) + gap * (row.length - 1);
+                let cursor = -total / 2;
+                return row.map((label, i) => {
+                    const x = cursor + widths[i] / 2;
+                    cursor += widths[i] + gap;
+                    const y = -rowIdx * 0.22;
+                    const idx = flatIndex++;
+                    return (
+                        <Chip
+                            key={`${rowIdx}-${i}`}
+                            ref={(el) => { chipRefs.current[idx] = el; }}
+                            label={label}
+                            position={[x, y, 0]}
+                        />
+                    );
+                });
+            })}
+        </group>
+    );
+};
 
 
 // Component to handle the cropped right-side houses

@@ -1,0 +1,148 @@
+import { useEffect, useRef } from 'react';
+import '../../styles/CardDetails.scss';
+
+const Ornament = () => (
+    <svg className="card-details__ornament" viewBox="0 0 120 18" aria-hidden="true">
+        <path d="M4 12 Q60 2 116 12" />
+        <circle cx="60" cy="7" r="2.2" />
+        <path d="M32 15 H88" />
+    </svg>
+);
+
+const CardDetailsOverlay = ({ content, isOpen, isMobile, onClose }) => {
+    const closeRef = useRef(null);
+
+    useEffect(() => {
+        if (!isOpen) return undefined;
+
+        const onKeyDown = (event) => {
+            if (event.key !== 'Escape') return;
+            event.preventDefault();
+            event.stopPropagation();
+            onClose();
+        };
+
+        const previousOverflow = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
+        document.addEventListener('keydown', onKeyDown, true);
+        const focusTimer = setTimeout(() => closeRef.current?.focus(), 80);
+
+        return () => {
+            document.removeEventListener('keydown', onKeyDown, true);
+            document.body.style.overflow = previousOverflow;
+            clearTimeout(focusTimer);
+        };
+    }, [isOpen, onClose]);
+
+    const handleBackdropClick = (event) => {
+        if (event.target === event.currentTarget) onClose();
+    };
+
+    const label = content.platformConfig?.label || content.label || 'DETAILS';
+    const meta = [content.role, content.period].filter(Boolean).join(' · ');
+    const highlights = content.highlights || [];
+    const stack = content.stack || [];
+    const skills = content.skills || [];
+
+    return (
+        <div
+            className={`card-details ${isOpen ? 'is-open' : ''}`}
+            onClick={handleBackdropClick}
+            role="presentation"
+        >
+            <div className="card-details__backdrop" onClick={onClose} />
+
+            <article
+                className="card-details__frame"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="card-details-title"
+                onClick={(event) => event.stopPropagation()}
+            >
+                <div className="card-details__paper">
+                    <Ornament />
+
+                    <header className="card-details__header">
+                        <div className="card-details__heading">
+                            <span className="card-details__kicker">{label}</span>
+                            <h2 id="card-details-title">{content.title}</h2>
+                            {meta && <p className="card-details__meta">{meta}</p>}
+                        </div>
+                        <button
+                            ref={closeRef}
+                            type="button"
+                            className="card-details__close"
+                            onClick={onClose}
+                            aria-label="Close details"
+                            title="Close (Esc)"
+                        >
+                            ×
+                        </button>
+                    </header>
+
+                    <div className="card-details__scroll">
+                        {content.description && (
+                            <p className="card-details__summary">{content.description}</p>
+                        )}
+
+                        {highlights.length > 0 && (
+                            <div className="card-details__section">
+                                <h3>Highlights</h3>
+                                <ul className="card-details__bullets">
+                                    {highlights.map((item, index) => (
+                                        <li key={index}>{item}</li>
+                                    ))}
+                                </ul>
+                            </div>
+                        )}
+
+                    </div>
+
+                    {(stack.length > 0 || skills.length > 0 || content.url) && (
+                        <footer className="card-details__footer">
+                            {(stack.length > 0 || skills.length > 0) && (
+                                <div className="card-details__keywords">
+                                    {stack.length > 0 && (
+                                        <div className="card-details__keyword-group">
+                                            <h4>Stack</h4>
+                                            <div className="card-details__tags">
+                                                {stack.map((item, index) => (
+                                                    <span key={index} className="card-details__tag">{item}</span>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    )}
+                                    {skills.length > 0 && (
+                                        <div className="card-details__keyword-group">
+                                            <h4>Skills</h4>
+                                            <div className="card-details__tags">
+                                                {skills.map((item, index) => (
+                                                    <span key={index} className="card-details__tag">{item}</span>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    )}
+                                </div>
+                            )}
+
+                            {content.url && (
+                                <a
+                                    className="card-details__link"
+                                    href={content.url}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                >
+                                    Open project ↗
+                                </a>
+                            )}
+                        </footer>
+                    )}
+
+                    <div className="card-details__bottom-rule" aria-hidden="true" />
+                </div>
+            </article>
+        </div>
+    );
+};
+
+export default CardDetailsOverlay;

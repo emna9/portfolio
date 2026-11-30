@@ -123,6 +123,8 @@ export const GALLERY_TEXTURES_BASE = [
     'textures/gallery/bird_gray.webp',
     'textures/gallery/klamerka.webp',
     'textures/gallery/openliveproject.webp',
+    'textures/gallery/card-front-vintage.webp',
+    'textures/gallery/card-back-vintage.webp',
 ];
 
 export const GALLERY_TEXTURES_VERSIONED = [

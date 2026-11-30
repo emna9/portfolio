@@ -1,0 +1,448 @@
+// Expanded vintage paper document for Projects and Experience
+
+.card-details {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+
+    &__backdrop {
+        position: absolute;
+        inset: 0;
+        background: rgba(46, 33, 31, 0.44);
+        opacity: 0;
+        transition: opacity 0.26s ease;
+    }
+
+    &.is-open {
+        pointer-events: auto;
+
+        .card-details__backdrop {
+            opacity: 1;
+        }
+
+        .card-details__frame {
+            pointer-events: auto;
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+    }
+
+    &__frame {
+        position: relative;
+        width: min(1120px, 92vw);
+        height: min(760px, 88vh);
+        pointer-events: none;
+        opacity: 0;
+        transform: translateY(18px) scale(0.975);
+        transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.26s ease;
+    }
+
+    &__paper {
+        position: relative;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        background: #F7EFDF;
+        border: 12px solid #5A2430;
+        border-radius: 8px;
+        box-shadow:
+            0 28px 70px rgba(30, 18, 14, 0.42),
+            0 2px 0 #3B1720;
+
+        &::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: url('/textures/paper-texture.webp') center center;
+            background-size: cover;
+            opacity: 0.34;
+            pointer-events: none;
+        }
+
+        &::after {
+            content: '';
+            position: absolute;
+            inset: 10px;
+            border: 1px solid rgba(99, 43, 59, 0.42);
+            box-shadow: inset 0 0 0 1px rgba(99, 43, 59, 0.16);
+            border-radius: 2px;
+            pointer-events: none;
+        }
+    }
+
+    &__ornament {
+        position: absolute;
+        top: 15px;
+        left: 50%;
+        width: 120px;
+        height: 18px;
+        transform: translateX(-50%);
+        fill: none;
+        stroke: rgba(99, 43, 59, 0.55);
+        stroke-width: 1.4;
+        stroke-linecap: round;
+        pointer-events: none;
+    }
+
+    &__header {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 1.5rem;
+        padding: 2.7rem 2.8rem 0;
+    }
+
+    &__heading {
+        min-width: 0;
+    }
+
+    &__kicker {
+        display: block;
+        font-family: 'Cabin Sketch', cursive;
+        font-size: 0.78rem;
+        font-weight: 700;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: #805B46;
+    }
+
+    h2 {
+        margin: 0.25rem 0 0;
+        font-family: 'Cabin Sketch', cursive;
+        font-size: clamp(2rem, 3vw, 2.85rem);
+        font-weight: 800;
+        line-height: 1.05;
+        color: #2E211F;
+    }
+
+    &__meta {
+        margin: 0.55rem 0 0;
+        font-family: var(--font-sans, Inter, sans-serif);
+        font-size: 0.8rem;
+        font-weight: 600;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: #805B46;
+    }
+
+    &__close {
+        width: 40px;
+        height: 40px;
+        flex: 0 0 40px;
+        display: grid;
+        place-items: center;
+        border: 1px solid rgba(99, 43, 59, 0.35);
+        border-radius: 50%;
+        background: rgba(255, 250, 240, 0.65);
+        color: #632B3B;
+        font-family: 'Cabin Sketch', cursive;
+        font-size: 1.45rem;
+        line-height: 1;
+        cursor: pointer;
+        transition: transform 0.18s ease, background 0.18s ease;
+
+        &:hover {
+            background: #F7EFDF;
+            transform: rotate(6deg);
+        }
+
+        &:focus-visible {
+            outline: 2px solid #632B3B;
+            outline-offset: 3px;
+        }
+    }
+
+    &__scroll {
+        position: relative;
+        z-index: 2;
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        overflow-x: hidden;
+        padding: 1.1rem 2.8rem 1.2rem;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(99, 43, 59, 0.35) transparent;
+
+        &::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        &::-webkit-scrollbar-thumb {
+            background: rgba(99, 43, 59, 0.3);
+            border-radius: 999px;
+        }
+    }
+
+    &__summary {
+        max-width: 78ch;
+        margin: 0 0 0.9rem;
+        padding-bottom: 0.9rem;
+        border-bottom: 1px dashed rgba(99, 43, 59, 0.32);
+        font-family: var(--font-sans, Inter, sans-serif);
+        font-size: 1rem;
+        line-height: 1.65;
+        color: #3B2B25;
+
+        &::first-letter {
+            float: left;
+            padding: 0.08em 0.12em 0 0;
+            font-family: 'Cabin Sketch', cursive;
+            font-size: 3.1em;
+            font-weight: 800;
+            line-height: 0.78;
+            color: #632B3B;
+        }
+    }
+
+    &__section {
+        margin-top: 1.1rem;
+
+        h3 {
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+            margin: 0 0 0.85rem;
+            padding-bottom: 0.35rem;
+            border-bottom: 1px dashed rgba(99, 43, 59, 0.32);
+            font-family: 'Cabin Sketch', cursive;
+            font-size: 0.95rem;
+            font-weight: 800;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: #632B3B;
+        }
+    }
+
+    &__bullets {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+
+        li {
+            position: relative;
+            padding-left: 1.4rem;
+            font-family: var(--font-sans, Inter, sans-serif);
+            font-size: 0.96rem;
+            line-height: 1.6;
+            color: #2E211F;
+
+            &::before {
+                content: '—';
+                position: absolute;
+                left: 0;
+                top: -0.02em;
+                font-family: 'Cabin Sketch', cursive;
+                font-size: 1rem;
+                color: #632B3B;
+            }
+        }
+    }
+
+    &__footer {
+        position: relative;
+        z-index: 2;
+        flex: 0 0 auto;
+        display: flex;
+        align-items: flex-end;
+        gap: 1.5rem;
+        padding: 0.95rem 2.8rem 2.2rem;
+        border-top: 1px dashed rgba(99, 43, 59, 0.32);
+        background: rgba(255, 250, 240, 0.26);
+    }
+
+    &__keywords {
+        flex: 1;
+        min-width: 0;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1.2rem;
+    }
+
+    &__keyword-group {
+        min-width: 0;
+
+        h4 {
+            margin: 0 0 0.55rem;
+            font-family: 'Cabin Sketch', cursive;
+            font-size: 0.78rem;
+            font-weight: 800;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: #805B46;
+        }
+    }
+
+    &__tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+
+    &__tag {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.34rem 0.65rem;
+        background: #EADDC6;
+        border: 1px solid #B8A995;
+        border-radius: 2px;
+        box-shadow: 1px 1px 0 rgba(66, 42, 40, 0.16);
+        font-family: 'Cabin Sketch', cursive;
+        font-size: 0.78rem;
+        font-weight: 700;
+        line-height: 1.15;
+        color: #422A28;
+        transform: rotate(-0.5deg);
+
+        &:nth-child(even) {
+            background: #F1E6D2;
+            transform: rotate(0.55deg);
+        }
+    }
+
+    &__link {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        margin-top: 0;
+        flex: 0 0 auto;
+        padding: 0.65rem 1rem;
+        background: #632B3B;
+        border: 1px solid #422A28;
+        border-radius: 2px;
+        box-shadow: 3px 3px 0 rgba(66, 42, 40, 0.2);
+        color: #F3EBDD;
+        font-family: 'Cabin Sketch', cursive;
+        font-size: 0.9rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-decoration: none;
+        transition: transform 0.16s ease, background 0.16s ease;
+
+        &:hover {
+            background: #422A28;
+            transform: translate(-1px, -1px);
+        }
+
+        &:focus-visible {
+            outline: 2px solid #632B3B;
+            outline-offset: 3px;
+        }
+    }
+
+    &__bottom-rule {
+        position: absolute;
+        left: 2.8rem;
+        right: 2.8rem;
+        bottom: 15px;
+        height: 5px;
+        border-top: 1px solid rgba(99, 43, 59, 0.4);
+        border-bottom: 1px solid rgba(99, 43, 59, 0.2);
+        pointer-events: none;
+    }
+}
+
+@media (max-width: 720px) {
+    .card-details {
+        &__frame {
+            width: 94vw;
+            height: 88vh;
+        }
+
+        &__paper {
+            border-width: 8px;
+        }
+
+        &__ornament {
+            top: 10px;
+            width: 90px;
+            height: 14px;
+        }
+
+        &__header {
+            padding: 1.65rem 1.25rem 0;
+            gap: 0.8rem;
+        }
+
+        h2 {
+            font-size: clamp(1.5rem, 6vw, 2rem);
+        }
+
+        &__kicker {
+            font-size: 0.66rem;
+            letter-spacing: 0.15em;
+        }
+
+        &__meta {
+            font-size: 0.68rem;
+            letter-spacing: 0.06em;
+        }
+
+        &__close {
+            width: 34px;
+            height: 34px;
+            flex-basis: 34px;
+            font-size: 1.25rem;
+        }
+
+        &__scroll {
+            padding: 0.9rem 1.25rem 1rem;
+        }
+
+        &__footer {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 0.8rem;
+            padding: 0.8rem 1.25rem 2rem;
+        }
+
+        &__link {
+            align-self: flex-start;
+        }
+
+        &__summary {
+            font-size: 0.95rem;
+            line-height: 1.6;
+
+            &::first-letter {
+                font-size: 2.6em;
+            }
+        }
+
+        &__bullets li {
+            font-size: 0.9rem;
+            line-height: 1.55;
+        }
+
+        &__keywords {
+            grid-template-columns: 1fr;
+            gap: 1.1rem;
+        }
+
+        &__tag {
+            font-size: 0.72rem;
+        }
+
+        &__bottom-rule {
+            left: 1.25rem;
+            right: 1.25rem;
+            bottom: 10px;
+        }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .card-details__backdrop,
+    .card-details__frame {
+        transition: none;
+    }
+}

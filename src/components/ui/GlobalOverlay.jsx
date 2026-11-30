@@ -3,6 +3,7 @@ import { useScene } from '../../context/SceneContext';
 import gsap from 'gsap';
 import { TextPlugin } from 'gsap/TextPlugin';
 import '../../styles/GlobalOverlay.scss';
+import CardDetailsOverlay from './CardDetailsOverlay';
 
 gsap.registerPlugin(TextPlugin);
 
@@ -64,14 +65,110 @@ const GlobalOverlay = () => {
 
     const content = overlayContent || cachedContent || dummyGridContent;
 
+    // The expanded Projects / Experience document has its own vintage layout.
+    if (content.layout === 'card_details' && !isVisible && !overlayContent) {
+        return null;
+    }
+
+    if (content.layout === 'card_details') {
+        return (
+            <CardDetailsOverlay
+                content={content}
+                isOpen={animateOpen}
+                isMobile={isMobile}
+                onClose={closeOverlay}
+            />
+        );
+    }
+
     // Propagate animateOpen state to control CSS transitions
     return <ContentCard content={content} isOpen={animateOpen} onClose={closeOverlay} isMobile={isMobile} />;
 };
 
 const ContentCard = ({ content, isOpen, onClose, isMobile }) => {
-    if (!content) return null;
 
     const label = content.platformConfig?.label || 'Content';
+
+    const isCardDetails = content.layout === 'card_details';
+
+    // Vintage "old-money" maroon/ivory palette (matches _tokens.scss)
+    const VINTAGE = {
+        ivory: '#F3EBDD',
+        burgundy: '#632B3B',
+        mahogany: '#422A28',
+        walnut: '#805B46',
+        ink: '#2E211F',
+        taupe: '#B8A995',
+        champagne: '#D8C9B2',
+    };
+
+    // --- STYLES FOR CARD DETAILS LAYOUT (Projects / Experience) ---
+    const sectionHeaderStyle = {
+        fontFamily: "'Cabin Sketch', cursive",
+        fontSize: '1rem',
+        fontWeight: 800,
+        letterSpacing: '2px',
+        textTransform: 'uppercase',
+        color: VINTAGE.burgundy,
+        margin: '0 0 0.7rem 0',
+        paddingBottom: '0.3rem',
+        borderBottom: `2px dashed ${VINTAGE.burgundy}`,
+    };
+
+    const bulletListStyle = {
+        listStyle: 'none',
+        margin: 0,
+        padding: 0,
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '0.6rem',
+    };
+
+    const bulletItemStyle = {
+        display: 'flex',
+        gap: '0.55rem',
+        alignItems: 'flex-start',
+        lineHeight: 1.5,
+        color: VINTAGE.ink,
+        fontWeight: 700,
+        fontSize: '1.06rem',
+        fontFamily: "'Cabin Sketch', cursive",
+    };
+
+    const bulletMarkerStyle = {
+        color: VINTAGE.burgundy,
+        flexShrink: 0,
+        marginTop: '0.05rem',
+        fontSize: '1.1rem',
+    };
+
+    const chipsWrapStyle = {
+        display: 'flex',
+        flexWrap: 'wrap',
+        gap: '0.45rem',
+    };
+
+    const chipStyle = {
+        display: 'inline-block',
+        padding: '0.36rem 0.8rem',
+        fontFamily: "'Cabin Sketch', cursive",
+        fontWeight: 700,
+        fontSize: '0.92rem',
+        color: VINTAGE.mahogany,
+        background: VINTAGE.champagne,
+        border: `1.5px solid ${VINTAGE.walnut}`,
+        borderRadius: '2px 255px 3px 255px / 255px 5px 225px 3px',
+        boxShadow: `2px 2px 0 ${VINTAGE.taupe}`,
+    };
+
+    const metaLineStyle = {
+        fontFamily: "'Cabin Sketch', cursive",
+        fontSize: '1.05rem',
+        fontWeight: 700,
+        color: VINTAGE.walnut,
+        letterSpacing: '0.5px',
+        margin: 0,
+    };
 
     // GSAP TextPlugin typing effect for description
     const descriptionRef = useRef(null);
@@ -237,7 +334,7 @@ const ContentCard = ({ content, isOpen, onClose, isMobile }) => {
     });
 
     // --- KONFIGURACJA MASKI (SPOTLIGHT - CZARNA DZIURA) ---
-    const maskStyle = (content.layout === 'certificate_grid') ? {
+    const maskStyle = (content.layout === 'certificate_grid' || content.layout === 'card_details') ? {
         maskImage: 'none',
         WebkitMaskImage: 'none'
     } : isMobile ? {
@@ -276,11 +373,10 @@ const ContentCard = ({ content, isOpen, onClose, isMobile }) => {
                     left: 0,
                     width: '100%',
                     height: '100%',
-                    // Optymalizacja WebGL: Filtry są baaaardzo drogie podczas animacji
-                    // Trzymamy je na sztywno, a animujemy tylko przezroczystość (opacity)
-                    backgroundColor: 'rgba(0,0,0,0.5)',
-                    backdropFilter: 'blur(8px)',
-                    WebkitBackdropFilter: 'blur(8px)',
+                    // Plain dim backdrop — no blur, no spotlight circle.
+                    backgroundColor: isCardDetails ? 'rgba(46, 33, 31, 0.38)' : 'rgba(0,0,0,0.5)',
+                    backdropFilter: isCardDetails ? 'none' : 'blur(8px)',
+                    WebkitBackdropFilter: isCardDetails ? 'none' : 'blur(8px)',
                     opacity: isOpen ? 1 : 0,
                     transition: 'opacity 0.8s ease',
                     // Mask applies ONLY here
@@ -322,6 +418,23 @@ const ContentCard = ({ content, isOpen, onClose, isMobile }) => {
                             right: 'auto',
                             bottom: 'auto',
                             transform: isOpen ? 'translate(-50%, -50%)' : 'translate(-50%, 100%)',
+                        } : content.layout === 'card_details' ? {
+                            // Centered, larger vintage card (flex parent centers it)
+                            position: 'relative',
+                            left: 'auto',
+                            right: 'auto',
+                            top: 'auto',
+                            bottom: 'auto',
+                            width: isMobile ? '94vw' : 'clamp(780px, 88vw, 1240px)',
+                            height: isMobile ? '78vh' : 'clamp(560px, 86vh, 920px)',
+                            maxHeight: isMobile ? '78vh' : '90vh',
+                            background: VINTAGE.ivory,
+                            clipPath: 'none',
+                            overflow: 'hidden',
+                            border: `2px solid ${VINTAGE.mahogany}`,
+                            borderRadius: '4px 255px 5px 255px / 255px 6px 225px 4px',
+                            boxShadow: `8px 8px 0 rgba(66,42,40,0.18), 0 24px 48px rgba(46,33,31,0.35)`,
+                            transform: isOpen ? 'translateY(0) rotate(0deg)' : 'translateY(60px) rotate(2deg)',
                         } : {})
                     }}
                     className="studio-paper-card"
@@ -339,7 +452,8 @@ const ContentCard = ({ content, isOpen, onClose, isMobile }) => {
                             width: '100%',
                             height: '100%',
                             pointerEvents: 'none',
-                            zIndex: 10
+                            zIndex: 10,
+                            display: isCardDetails ? 'none' : 'block'
                         }}
                     >
                         <path
@@ -380,16 +494,16 @@ const ContentCard = ({ content, isOpen, onClose, isMobile }) => {
                                 fontSize: '0.7rem',
                                 fontWeight: 700,
                                 letterSpacing: '1px',
-                                color: '#666'
+                                color: isCardDetails ? VINTAGE.burgundy : '#666'
                             }}>
                                 {label}
                             </span>
                             <h2 style={{
-                                fontSize: '1.8rem',
+                                fontSize: isCardDetails ? '2.1rem' : '1.8rem',
                                 margin: 0,
                                 lineHeight: 1.2,
                                 fontWeight: 800,
-                                color: '#1a1a1a',
+                                color: isCardDetails ? VINTAGE.ink : '#1a1a1a',
                                 fontFamily: "'Cabin Sketch', cursive", // High-contrast solid black font
                             }}>
                                 {content.title}
@@ -401,7 +515,7 @@ const ContentCard = ({ content, isOpen, onClose, isMobile }) => {
                             className="studio-close-btn"
                             aria-label="Close"
                         >
-                            <svg viewBox="0 0 24 24">
+                            <svg viewBox="0 0 24 24" style={isCardDetails ? { stroke: VINTAGE.mahogany } : undefined}>
                                 <path d="M18 6L6 18M6 6l12 12" />
                             </svg>
                         </button>
@@ -517,6 +631,149 @@ const ContentCard = ({ content, isOpen, onClose, isMobile }) => {
                                     />
                                 </div>
                             )}
+                        </div>
+                    ) : content.layout === 'card_details' ? (
+                        /* === LAYOUT: CARD DETAILS (Projects / Experience) === */
+                        <div style={{
+                            position: 'relative',
+                            flex: 1,
+                            minHeight: 0,
+                            minWidth: 0,
+                            display: 'flex',
+                            flexDirection: isMobile ? 'column' : 'row',
+                            gap: isMobile ? '1.2rem' : '1.75rem',
+                        }}>
+                            {/* LEFT — original card style (colored icons + summary) */}
+                            <div style={{
+                                flex: isMobile ? 'none' : '0 0 34%',
+                                display: 'flex',
+                                flexDirection: 'column',
+                                gap: '1rem',
+                                alignSelf: 'flex-start',
+                                padding: '1.4rem',
+                                background: VINTAGE.champagne,
+                                border: `2px dashed ${VINTAGE.walnut}`,
+                                borderRadius: '4px 255px 5px 255px / 255px 6px 225px 4px',
+                                ...getStaggerStyle(150)
+                            }}>
+                                {content.icons && content.icons.length > 0 && (
+                                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.6rem', justifyContent: 'center' }}>
+                                        {content.icons.map((logo, idx) => (
+                                            <span key={idx} style={{
+                                                display: 'inline-flex',
+                                                alignItems: 'center',
+                                                justifyContent: 'center',
+                                                width: '3rem',
+                                                height: '3rem',
+                                                padding: '0.45rem',
+                                                background: '#fff',
+                                                border: `1.5px solid ${VINTAGE.walnut}`,
+                                                borderRadius: '2px 255px 3px 255px / 255px 5px 225px 3px',
+                                                boxShadow: `2px 2px 0 ${VINTAGE.taupe}`,
+                                            }}>
+                                                <img src={logo} alt="" style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
+                                            </span>
+                                        ))}
+                                    </div>
+                                )}
+
+                                {content.description && (
+                                    <p style={{ lineHeight: 1.55, color: VINTAGE.ink, fontWeight: 700, fontSize: '1.08rem', margin: 0, fontFamily: "'Cabin Sketch', cursive" }}>
+                                        {content.description}
+                                    </p>
+                                )}
+                            </div>
+
+                            {/* RIGHT — detailed scrollable content */}
+                            <div style={{ flex: 1, minWidth: 0, position: 'relative' }}>
+                                <div
+                                    ref={scrollContainerRef}
+                                    className="awards-scroll-container"
+                                    style={{
+                                        height: '100%',
+                                        overflowY: 'auto',
+                                        overflowX: 'hidden',
+                                        padding: '0.2rem 1.5rem 2rem 0.5rem',
+                                        display: 'flex',
+                                        flexDirection: 'column',
+                                        gap: '1.4rem',
+                                        ...getStaggerStyle(250)
+                                    }}
+                                >
+                                    {content.role && (
+                                        <p style={metaLineStyle}>
+                                            {content.role}
+                                            {content.period ? ` · ${content.period}` : ''}
+                                        </p>
+                                    )}
+
+                                    {content.highlights && content.highlights.length > 0 && (
+                                        <div>
+                                            <h3 style={sectionHeaderStyle}>Highlights</h3>
+                                            <ul style={bulletListStyle}>
+                                                {content.highlights.map((item, idx) => (
+                                                    <li key={idx} style={bulletItemStyle}>
+                                                        <span style={bulletMarkerStyle}>•</span>
+                                                        <span>{item}</span>
+                                                    </li>
+                                                ))}
+                                            </ul>
+                                        </div>
+                                    )}
+
+                                    {content.stack && content.stack.length > 0 && (
+                                        <div>
+                                            <h3 style={sectionHeaderStyle}>Stack</h3>
+                                            <div style={chipsWrapStyle}>
+                                                {content.stack.map((item, idx) => (
+                                                    <span key={idx} style={chipStyle}>{item}</span>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    )}
+
+                                    {content.skills && content.skills.length > 0 && (
+                                        <div>
+                                            <h3 style={sectionHeaderStyle}>Skills</h3>
+                                            <div style={chipsWrapStyle}>
+                                                {content.skills.map((item, idx) => (
+                                                    <span key={idx} style={chipStyle}>{item}</span>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    )}
+
+                                    {content.url && (
+                                        <a
+                                            href={content.url}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="studio-action-button"
+                                            style={{ marginTop: '0.25rem', background: VINTAGE.burgundy, color: VINTAGE.ivory, borderColor: VINTAGE.mahogany }}
+                                        >
+                                            Open Link ↗
+                                        </a>
+                                    )}
+                                </div>
+
+                                {/* Custom torn-paper scrollbar */}
+                                {showScrollbar && (
+                                    <div
+                                        ref={trackRef}
+                                        className="torn-scroll-track"
+                                        onClick={handleTrackClick}
+                                        style={{ pointerEvents: 'auto' }}
+                                    >
+                                        <div className="torn-scroll-line" />
+                                        <div
+                                            ref={thumbRef}
+                                            className="torn-scroll-thumb"
+                                            style={{ top: `${scrollThumbTop}px` }}
+                                            onMouseDown={handleThumbMouseDown}
+                                        />
+                                    </div>
+                                )}
+                            </div>
                         </div>
                     ) : (
                         /* === LAYOUT: DEFAULT (The Studio Style) === */
