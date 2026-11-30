@@ -195,7 +195,7 @@ const GalleryRoom = ({ showRoom, onReady, isExiting, isWarmup, projectsData, var
     }, [showRoom, isWarmup, isTeleporting]);
 
     const handleCardClick = async (clickedIndex) => {
-        if (globalIsAnimating || isTransitioning) return;
+        if (globalIsAnimating) return;
 
         // Unlock inspect achievement
         unlockAchievement('gallery_inspect');
