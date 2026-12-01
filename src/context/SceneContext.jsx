@@ -34,7 +34,8 @@ export const SceneProvider = ({ children }) => {
 
     const enterRoom = useCallback((roomId) => {
         setCurrentRoom(roomId);
-        setIsRoomLoading(false);
+        // Keep the loading flag until the room reports that it is ready.
+        // It is cleared by DoorSection's handleRoomReady callback.
         setExitRequested(false); // Clear any pending exit request
         setOverlayContent(null); // Clear overlay on room change
 
