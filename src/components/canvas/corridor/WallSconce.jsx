@@ -10,9 +10,9 @@ const getSconceGlowTexture = () => {
     canvas.height = size;
     const ctx = canvas.getContext('2d');
     const gradient = ctx.createRadialGradient(size / 2, size / 2, 2, size / 2, size / 2, size / 2);
-    gradient.addColorStop(0, 'rgba(243, 235, 221, 0.9)');
-    gradient.addColorStop(0.35, 'rgba(216, 201, 178, 0.4)');
-    gradient.addColorStop(1, 'rgba(216, 201, 178, 0)');
+    gradient.addColorStop(0, 'rgba(255, 224, 158, 0.95)');
+    gradient.addColorStop(0.38, 'rgba(255, 184, 101, 0.48)');
+    gradient.addColorStop(1, 'rgba(255, 170, 74, 0)');
     ctx.fillStyle = gradient;
     ctx.fillRect(0, 0, size, size);
     sconceGlowTexture = new THREE.CanvasTexture(canvas);
@@ -35,19 +35,19 @@ const WallSconce = ({ position = [0, 0.28, 0.05], scale = 1 }) => (
         </mesh>
         <mesh position={[0, 0.06, 0.22]}>
             <cylinderGeometry args={[0.095, 0.07, 0.22, 18, 1, true]} />
-            <meshBasicMaterial color="#F7E9CE" side={THREE.DoubleSide} />
+            <meshBasicMaterial color="#FFE2B0" side={THREE.DoubleSide} />
         </mesh>
         <mesh position={[0, -0.06, 0.22]} rotation={[Math.PI / 2, 0, 0]}>
             <circleGeometry args={[0.075, 16]} />
-            <meshBasicMaterial color="#FBF4E8" toneMapped={false} side={THREE.DoubleSide} />
+            <meshBasicMaterial color="#FFD27A" toneMapped={false} side={THREE.DoubleSide} />
         </mesh>
         <mesh position={[0, 0.06, 0.23]}>
             <planeGeometry args={[0.95, 0.95]} />
             <meshBasicMaterial
                 map={getSconceGlowTexture()}
-                color="#F3EBDD"
+                color="#FFC078"
                 transparent
-                opacity={0.45}
+                opacity={0.55}
                 depthWrite={false}
                 blending={THREE.AdditiveBlending}
             />

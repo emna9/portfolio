@@ -39,9 +39,9 @@ const getLampGlowTexture = () => {
     canvas.height = size;
     const ctx = canvas.getContext('2d');
     const gradient = ctx.createRadialGradient(size / 2, size / 2, 2, size / 2, size / 2, size / 2);
-    gradient.addColorStop(0, 'rgba(243, 235, 221, 0.85)');
-    gradient.addColorStop(0.45, 'rgba(216, 201, 178, 0.35)');
-    gradient.addColorStop(1, 'rgba(216, 201, 178, 0)');
+    gradient.addColorStop(0, 'rgba(255, 232, 174, 0.92)');
+    gradient.addColorStop(0.45, 'rgba(255, 191, 112, 0.42)');
+    gradient.addColorStop(1, 'rgba(255, 176, 84, 0)');
     ctx.fillStyle = gradient;
     ctx.fillRect(0, 0, size, size);
     lampGlowTexture = new THREE.CanvasTexture(canvas);
@@ -470,16 +470,16 @@ const CorridorDecorations = ({ segmentLength, zOffset, corridorWidth = 4, corrid
                         <meshBasicMaterial color="#422A28" />
                     </mesh>
 
-                    {/* Ivory shade */}
+                    {/* Warm ivory shade */}
                     <mesh position={[0, -0.63, 0]}>
                         <coneGeometry args={[0.26, 0.22, 28, 1, true]} />
-                        <meshBasicMaterial color="#F3EBDD" side={THREE.DoubleSide} />
+                        <meshBasicMaterial color="#FFE2B0" side={THREE.DoubleSide} />
                     </mesh>
 
-                    {/* Warm-white bulb glow under the shade */}
+                    {/* Warm yellow-orange bulb glow under the shade */}
                     <mesh position={[0, -0.735, 0]} rotation={[Math.PI / 2, 0, 0]}>
                         <circleGeometry args={[0.17, 24]} />
-                        <meshBasicMaterial color="#FBF4E8" toneMapped={false} side={THREE.DoubleSide} />
+                        <meshBasicMaterial color="#FFD27A" toneMapped={false} side={THREE.DoubleSide} />
                     </mesh>
 
                     {/* Soft halo cast downward */}
@@ -487,8 +487,9 @@ const CorridorDecorations = ({ segmentLength, zOffset, corridorWidth = 4, corrid
                         <planeGeometry args={[1.7, 1.7]} />
                         <meshBasicMaterial
                             map={getLampGlowTexture()}
+                            color="#FFC078"
                             transparent
-                            opacity={0.3}
+                            opacity={0.36}
                             depthWrite={false}
                             blending={THREE.AdditiveBlending}
                             side={THREE.DoubleSide}
@@ -500,8 +501,9 @@ const CorridorDecorations = ({ segmentLength, zOffset, corridorWidth = 4, corrid
                         <planeGeometry args={[1.9, 1.9]} />
                         <meshBasicMaterial
                             map={getLampGlowTexture()}
+                            color="#FFC078"
                             transparent
-                            opacity={0.18}
+                            opacity={0.22}
                             depthWrite={false}
                             blending={THREE.AdditiveBlending}
                             side={THREE.DoubleSide}

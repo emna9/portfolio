@@ -9,7 +9,7 @@
     right: 0;
     z-index: 130;
     pointer-events: none;
-    font-family: var(--font-sans, Inter, system-ui, sans-serif);
+    font-family: var(--font-serif, Georgia, 'Times New Roman', serif);
 
     &__inner {
         pointer-events: auto;
@@ -236,7 +236,7 @@
         border: none;
         border-bottom: 1px solid rgba(66, 42, 40, 0.1);
         background: transparent;
-        font-family: var(--font-sans, Inter, sans-serif);
+        font-family: var(--font-serif, Georgia, 'Times New Roman', serif);
         font-size: 0.78rem;
         font-weight: 600;
         letter-spacing: 0.1em;

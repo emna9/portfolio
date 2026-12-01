@@ -2,6 +2,7 @@ export const experienceCards = [
   {
     id: 'dar-blockchain',
     title: 'DAR BLOCKCHAIN',
+    logo: 'images/companies/dar-blockchain.jpg',
     role: 'Backend & AI Optimization Intern',
     period: 'Jul – Aug 2026',
     front: 'textures/gallery/exp-dar-blockchain.webp',
@@ -20,6 +21,7 @@ export const experienceCards = [
   {
     id: 'smu',
     title: 'SMU',
+    logo: 'images/companies/smu.png',
     role: 'Communication & Business Assistant',
     period: 'Jun – Jul 2026',
     front: 'textures/gallery/exp-smu.webp',
@@ -38,6 +40,7 @@ export const experienceCards = [
   {
     id: 'comar',
     title: 'COMAR',
+    logo: 'images/companies/comar.jpg',
     role: 'AI Development Intern',
     period: 'Jul – Aug 2025',
     front: 'textures/gallery/exp-comar.webp',
@@ -56,6 +59,7 @@ export const experienceCards = [
   {
     id: 'forvia',
     title: 'FORVIA',
+    logo: 'images/companies/forvia.jpg',
     role: 'API Security & SAP Integration Intern',
     period: 'Jul – Aug 2025',
     front: 'textures/gallery/exp-forvia.webp',

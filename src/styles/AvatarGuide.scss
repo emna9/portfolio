@@ -353,7 +353,7 @@ body.avatar-chat-open .avatar-thought {
     border: 1px solid rgba(66, 42, 40, 0.22);
     border-radius: 14px;
     box-shadow: var(--shadow-card, 0 12px 32px rgba(66, 42, 40, 0.12));
-    font-family: var(--font-sans, Inter, sans-serif);
+    font-family: var(--font-serif, Georgia, 'Times New Roman', serif);
     color: $brown;
     pointer-events: auto;
     z-index: 6;
@@ -439,10 +439,9 @@ body.avatar-chat-open .avatar-thought {
 
     &__text {
         display: block;
-        font-weight: 700;
-        font-size: 0.94rem;
-        font-weight: 600;
-        line-height: 1.5;
+        font-weight: 400;
+        font-size: 0.96rem;
+        line-height: 1.55;
         color: #422A28;
         white-space: pre-line;
     }
@@ -508,7 +507,10 @@ body.avatar-chat-open .avatar-thought {
         }
 
         .avatar-key {
+            background: #F0C9C4;
+            border-color: $wine;
             color: $ink;
+            box-shadow: 0 1.5px 0 $wine;
         }
 
         &:hover {

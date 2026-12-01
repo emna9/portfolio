@@ -16,7 +16,7 @@
 
     // Typography
     --font-serif: Georgia, 'Times New Roman', 'Iowan Old Style', serif;
-    --font-sans: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --font-sans: var(--font-serif, Georgia, 'Times New Roman', serif);
 
     // UI scale
     --nav-height: 58px;

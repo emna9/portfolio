@@ -93,7 +93,7 @@ const NavigationUI = () => {
     const hint = !isInRoom
         ? ''
         : currentRoom === 'about'
-            ? '↑ ↓ or ← → fly through the story'
+            ? 'Hold ↑ or ↓ to fly through the story'
             : currentRoom === 'contact'
                 ? '← → move between rooms'
                 : isCardRoom
@@ -116,22 +116,6 @@ const NavigationUI = () => {
                     <div className="room-actions" role="group" aria-label="Room navigation">
                         <button
                             type="button"
-                            className="room-action room-action--next"
-                            onClick={handleNextRoom}
-                            disabled={isTeleporting}
-                            title={`Go to the next room`}
-                        >
-                            <svg viewBox="0 0 24 24" aria-hidden="true">
-                                <path d="M3 21h18" />
-                                <path d="M5 21V4a1 1 0 0 1 1-1h7v18" />
-                                <path d="M16 12h5" />
-                                <path d="M18 9l3 3-3 3" />
-                            </svg>
-                            <span>Next room</span>
-                        </button>
-
-                        <button
-                            type="button"
                             className={`room-action room-action--exit ${isExiting ? 'is-exiting' : ''}`}
                             onClick={handleExitRoom}
                             disabled={isExiting || isTeleporting}
@@ -144,6 +128,22 @@ const NavigationUI = () => {
                                 <path d="M6 9l-3 3 3 3" />
                             </svg>
                             <span>Exit room</span>
+                        </button>
+
+                        <button
+                            type="button"
+                            className="room-action room-action--next"
+                            onClick={handleNextRoom}
+                            disabled={isTeleporting}
+                            title={`Go to the next room`}
+                        >
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M3 21h18" />
+                                <path d="M5 21V4a1 1 0 0 1 1-1h7v18" />
+                                <path d="M16 12h5" />
+                                <path d="M18 9l3 3-3 3" />
+                            </svg>
+                            <span>Next room</span>
                         </button>
                     </div>
                 </>

@@ -24,8 +24,8 @@
   --success: #34d399;
   
   /* Typography Variables */
-  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
-  --font-heading: 'Outfit', system-ui, -apple-system, sans-serif;
+  --font-sans: var(--font-serif, Georgia, 'Times New Roman', serif);
+  --font-heading: var(--font-serif, Georgia, 'Times New Roman', serif);
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   /* Spacing System */
@@ -78,7 +78,7 @@ html {
 
 body {
   margin: 0;
-  font-family: var(--font-sans);
+  font-family: var(--font-serif, Georgia, 'Times New Roman', serif);
   overflow-x: hidden;
   background-color: var(--background-primary);
   color: var(--text-secondary);

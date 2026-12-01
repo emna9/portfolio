@@ -63,7 +63,7 @@ $wine: #632B3B;
     border-radius: 7px;
     background: $paper;
     box-shadow: 0 2px 0 $ink;
-    font-family: var(--font-sans, Inter, sans-serif);
+    font-family: var(--font-serif, Georgia, 'Times New Roman', serif);
     font-size: 0.85rem;
     font-weight: 700;
     line-height: 1;
@@ -126,7 +126,7 @@ $wine: #632B3B;
     }
 
     &__name {
-        font-family: 'Fredericka the Great', Georgia, 'Times New Roman', serif;
+        font-family: var(--font-serif, Georgia, 'Times New Roman', serif);
         font-size: clamp(1.9rem, 4vw, 3rem);
         font-weight: 400;
         line-height: 1;
@@ -157,7 +157,7 @@ $wine: #632B3B;
     }
 
     &__role {
-        font-family: var(--font-sans, Inter, sans-serif);
+        font-family: var(--font-serif, Georgia, 'Times New Roman', serif);
         font-size: clamp(0.66rem, 1.1vw, 0.84rem);
         letter-spacing: 0.32em;
         text-transform: uppercase;
@@ -190,7 +190,7 @@ $wine: #632B3B;
     border: 1px solid rgba(66, 42, 40, 0.22);
     border-radius: 12px;
     box-shadow: var(--shadow-card, 0 12px 32px rgba(66, 42, 40, 0.12));
-    font-family: var(--font-sans, Inter, sans-serif);
+    font-family: var(--font-serif, Georgia, 'Times New Roman', serif);
     color: $brown;
     animation: bubbleIn 0.28s cubic-bezier(0.16, 1, 0.3, 1);
     transition: background 0.3s ease, box-shadow 0.3s ease;
@@ -326,7 +326,7 @@ $wine: #632B3B;
     border: 2px solid $ink;
     border-radius: 999px;
     box-shadow: 3px 3px 0 rgba(26, 26, 26, 0.8);
-    font-family: var(--font-sans, Inter, sans-serif);
+    font-family: var(--font-serif, Georgia, 'Times New Roman', serif);
     font-size: 0.95rem;
     color: $brown;
     text-align: center;
@@ -361,7 +361,7 @@ $wine: #632B3B;
     border-radius: 12px 14px 11px 13px;
     box-shadow: 3px 3px 0 rgba(26, 26, 26, 0.85);
     transform: rotate(-1.2deg);
-    font-family: var(--font-sans, Inter, sans-serif);
+    font-family: var(--font-serif, Georgia, 'Times New Roman', serif);
     font-size: 0.78rem;
     font-weight: 700;
     letter-spacing: 0.1em;
@@ -406,7 +406,7 @@ $wine: #632B3B;
     border-radius: 14px 16px 13px 15px;
     box-shadow: 0 8px 22px rgba(66, 42, 40, 0.16);
     color: $ink;
-    font-family: var(--font-sans, Inter, sans-serif);
+    font-family: var(--font-serif, Georgia, 'Times New Roman', serif);
     animation: moveGuideIn 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 
     &__title {
@@ -470,7 +470,7 @@ $wine: #632B3B;
     border-radius: 999px;
     box-shadow: 0 8px 22px rgba(66, 42, 40, 0.14);
     color: $brown;
-    font-family: var(--font-sans, Inter, sans-serif);
+    font-family: var(--font-serif, Georgia, 'Times New Roman', serif);
     font-size: 0.9rem;
     letter-spacing: 0.03em;
 
@@ -518,7 +518,7 @@ $wine: #632B3B;
     border: 2.5px solid $ink;
     border-radius: 20px 24px 18px 22px;
     box-shadow: 6px 7px 0 rgba(26, 26, 26, 0.9);
-    font-family: var(--font-sans, Inter, sans-serif);
+    font-family: var(--font-serif, Georgia, 'Times New Roman', serif);
     color: $brown;
     animation: cardIn 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 
@@ -771,7 +771,7 @@ $wine: #632B3B;
     background: $paper;
     border: 1px solid rgba(66, 42, 40, 0.22);
     border-radius: 0 0 12px 12px;
-    font-family: var(--font-sans, Inter, sans-serif);
+    font-family: var(--font-serif, Georgia, 'Times New Roman', serif);
     color: $brown;
 
     &::before {
@@ -1090,7 +1090,7 @@ $wine: #632B3B;
         border-radius: 999px;
         background: $cream;
         box-shadow: 2px 2px 0 $ink;
-        font-family: var(--font-sans, Inter, sans-serif);
+        font-family: var(--font-serif, Georgia, 'Times New Roman', serif);
         font-size: 0.72rem;
         font-weight: 700;
         letter-spacing: 0.12em;
@@ -1188,7 +1188,7 @@ $wine: #632B3B;
     border-radius: 999px;
     box-shadow: 0 6px 18px rgba(66, 42, 40, 0.1);
     transform: none;
-    font-family: var(--font-sans, Inter, sans-serif);
+    font-family: var(--font-serif, Georgia, 'Times New Roman', serif);
     font-size: 0.66rem;
     letter-spacing: 0.12em;
     color: var(--color-burgundy, #632B3B);

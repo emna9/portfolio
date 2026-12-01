@@ -43,7 +43,7 @@
     background: #1a1a1a;
     color: #ffffff;
     font-size: 14px;
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-serif, Georgia, 'Times New Roman', serif);
     font-weight: 600;
     border-radius: 8px;
     text-decoration: none;

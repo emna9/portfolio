@@ -65,6 +65,7 @@ const AboutRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
     // Momentum-based scroll state
     const scrollPosition = useRef(0);
     const scrollVelocity = useRef(0);
+    const flightInput = useRef({ forward: false, backward: false });
 
     // Save base camera rotation on first render
     const baseCameraRotation = useRef({ x: 0, y: 0, z: 0 });
@@ -88,6 +89,8 @@ const AboutRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
             baseCameraRotation.current = { x: 0, y: 0, z: 0 };
             scrollPosition.current = 0;
             scrollVelocity.current = 0;
+            flightInput.current.forward = false;
+            flightInput.current.backward = false;
         }
     }, [isTeleporting]);
 
@@ -111,15 +114,23 @@ const AboutRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
             return;
         }
 
+        // Smooth flight: accelerate while a flight key is held, then glide.
+        const flightDirection = (flightInput.current.forward ? 1 : 0)
+            - (flightInput.current.backward ? 1 : 0);
+
+        if (flightDirection !== 0) {
+            scrollVelocity.current += flightDirection * delta * 1.0;
+            scrollVelocity.current = THREE.MathUtils.clamp(scrollVelocity.current, -0.32, 0.32);
+        } else {
+            scrollVelocity.current *= Math.pow(0.02, delta);
+            if (Math.abs(scrollVelocity.current) < 0.001) {
+                scrollVelocity.current = 0;
+            }
+        }
+
         // Apply velocity to position (momentum)
         scrollPosition.current += scrollVelocity.current * delta * 60;
         // No clamp - allow flying backward too!
-
-        // Friction
-        scrollVelocity.current *= 0.95;
-        if (Math.abs(scrollVelocity.current) < 0.001) {
-            scrollVelocity.current = 0;
-        }
 
         // Unlock achievement if user scrolled enough
         if (scrollPosition.current > 15) {
@@ -219,29 +230,50 @@ const AboutRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
         };
     }, []);
 
-    // Keyboard flight: ↑/↓ or ←/→ move through the story.
+    // Keyboard flight: only ↑ / ↓ move through the story. Holding either key
+    // accelerates smoothly instead of firing a jump on every key repeat.
     useEffect(() => {
         if (!showRoom) return undefined;
+
+        const isTypingTarget = (target) => (
+            target instanceof HTMLElement
+            && target.closest('input, textarea, select, [contenteditable="true"]')
+        );
 
         const onKeyDown = (event) => {
             if (overlayRef.current) return;
             if (event.altKey || event.ctrlKey || event.metaKey) return;
+            if (isTypingTarget(event.target)) return;
 
-            const target = event.target;
-            if (target instanceof HTMLElement && target.closest('input, textarea, select, [contenteditable="true"]')) {
-                return;
+            if (event.key === 'ArrowDown') {
+                event.preventDefault();
+                flightInput.current.forward = true;
+            } else if (event.key === 'ArrowUp') {
+                event.preventDefault();
+                flightInput.current.backward = true;
             }
+        };
 
-            const forward = event.key === 'ArrowDown' || event.key === 'ArrowRight';
-            const backward = event.key === 'ArrowUp' || event.key === 'ArrowLeft';
-            if (!forward && !backward) return;
+        const onKeyUp = (event) => {
+            if (event.key === 'ArrowDown') flightInput.current.forward = false;
+            if (event.key === 'ArrowUp') flightInput.current.backward = false;
+        };
 
-            event.preventDefault();
-            scrollVelocity.current += forward ? 0.16 : -0.16;
+        const clearFlightKeys = () => {
+            flightInput.current.forward = false;
+            flightInput.current.backward = false;
         };
 
         window.addEventListener('keydown', onKeyDown);
-        return () => window.removeEventListener('keydown', onKeyDown);
+        window.addEventListener('keyup', onKeyUp);
+        window.addEventListener('blur', clearFlightKeys);
+
+        return () => {
+            window.removeEventListener('keydown', onKeyDown);
+            window.removeEventListener('keyup', onKeyUp);
+            window.removeEventListener('blur', clearFlightKeys);
+            clearFlightKeys();
+        };
     }, [showRoom]);
 
     return (

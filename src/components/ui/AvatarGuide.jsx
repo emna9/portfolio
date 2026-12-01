@@ -112,6 +112,13 @@ const AvatarGuide = () => {
         }
     }, [hasEntered]);
 
+    // Keep her waving gently on the landing until the visitor enters.
+    useEffect(() => {
+        if (hasEntered) return undefined;
+        const waveLoop = setInterval(wave, 4200);
+        return () => clearInterval(waveLoop);
+    }, [hasEntered, wave]);
+
     useEffect(() => {
         if (hasEntered) return undefined;
         const onFirstGesture = () => {
