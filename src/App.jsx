@@ -16,6 +16,7 @@ import ScreenReaderOverlay from './components/ui/ScreenReaderOverlay';
 import GuidanceUI from './components/ui/GuidanceUI';
 import TopNav from './components/ui/TopNav';
 import AvatarGuide from './components/ui/AvatarGuide';
+import AvatarChat from './components/ui/AvatarChat';
 import { GuidanceProvider, useGuidance } from './context/GuidanceContext';
 import { useDocumentMeta } from './hooks/useDocumentMeta';
 import { initSfx } from './utils/sfx';
@@ -101,6 +102,25 @@ const preloadTexture = (path) => {
 };
 
 CRITICAL_TEXTURES.forEach(preloadTexture);
+
+// Blocks clicks while the paper transition / room loading is in progress.
+const InteractionBlocker = () => {
+  const { teleportPhase, isTeleporting } = useScene();
+  const active = Boolean(teleportPhase) || isTeleporting;
+  if (!active) return null;
+  return (
+    <div
+      aria-hidden="true"
+      style={{
+        position: 'fixed',
+        inset: 0,
+        zIndex: 1500,
+        pointerEvents: 'auto',
+        background: 'transparent'
+      }}
+    />
+  );
+};
 
 // Helper component to handle global audio enable on interaction
 const GlobalAudioEnabler = () => {
@@ -288,6 +308,8 @@ function AppContent() {
               <PaperTransition />
               <ScreenReaderOverlay />
               <AvatarGuide />
+              <AvatarChat />
+              <InteractionBlocker />
               <GuidanceUI />
             </>
           )}
