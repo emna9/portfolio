@@ -124,14 +124,14 @@ const PaperTransition = () => {
             timelineRef.current.to(leftHalfRef.current, {
                 xPercent: 0,
                 rotation: 0,
-                duration: 0.8,
+                duration: 0.22,
                 ease: "power2.inOut"
             }, 'close');
 
             timelineRef.current.to(rightHalfRef.current, {
                 xPercent: 0,
                 rotation: 0,
-                duration: 0.8,
+                duration: 0.22,
                 ease: "power2.inOut"
             }, 'close');
         }
@@ -155,21 +155,21 @@ const PaperTransition = () => {
             timelineRef.current.to(leftHalfRef.current, {
                 xPercent: -100,
                 rotation: -2,
-                duration: 1.2,
+                duration: 0.32,
                 ease: "power3.inOut"
             }, 'tear');
 
             timelineRef.current.to(rightHalfRef.current, {
                 xPercent: 100,
                 rotation: 2,
-                duration: 1.2,
+                duration: 0.32,
                 ease: "power3.inOut"
             }, 'tear');
 
             // Fade out container at end
             timelineRef.current.to(containerRef.current, {
                 opacity: 0,
-                duration: 0.3,
+                duration: 0.15,
                 onComplete: () => {
                     gsap.set(containerRef.current, { display: 'none' });
                 }
@@ -191,7 +191,7 @@ const PaperTransition = () => {
         <div
             className="preloader"
             ref={containerRef}
-            style={{ pointerEvents: 'none', display: 'none' }} // DOM starts hidden
+            style={{ pointerEvents: teleportPhase ? 'auto' : 'none', display: 'none' }} // DOM starts hidden
         >
             {/* LEFT HALF */}
             <div

@@ -179,12 +179,12 @@ const GalleryRoom = ({ showRoom, onReady, isExiting, isWarmup, projectsData, var
                 // resetPaint() in case we re-enter
                 resetPaint();
                 // Start the paint animation with a slight delay so it happens *during* fly-in
-                animatePaint(0.2, 2.5);
+                animatePaint(0.05, 0.7);
                 
                 // Re-enable interactions once painting finishes
                 setTimeout(() => {
                     setIsTransitioning(false);
-                }, 2700); // 0.2 + 2.5
+                }, 900); // 0.05 + 0.7
             }
         } else {
             // Immediately reveal for warmup or hide if not showing
@@ -193,17 +193,20 @@ const GalleryRoom = ({ showRoom, onReady, isExiting, isWarmup, projectsData, var
     }, [showRoom, isWarmup, isTeleporting]);
 
     const buildCardOverlay = (project) => {
+        const isAward = variant === 'awards';
         let description = project.description || '';
-        if (project.role && project.period) {
+        if (variant === 'experience' && project.role && project.period) {
             description = description.replace(/^[^.]+[.]\s*/, '');
         }
 
         return {
             layout: 'card_details',
             title: project.cardTitle ? project.cardTitle.replace(/\n/g, ' ') : project.title,
-            label: variant === 'experience' ? 'EXPERIENCE' : 'PROJECT',
+            label: isAward ? 'RECOGNITION' : (variant === 'experience' ? 'EXPERIENCE' : 'PROJECT'),
             platformConfig: {
-                label: variant === 'experience' ? 'EXPERIENCE RECORD' : 'PROJECT DOSSIER'
+                label: isAward
+                    ? 'AWARD & RECOGNITION'
+                    : (variant === 'experience' ? 'EXPERIENCE RECORD' : 'PROJECT DOSSIER')
             },
             role: project.role,
             period: project.period,
@@ -211,19 +214,21 @@ const GalleryRoom = ({ showRoom, onReady, isExiting, isWarmup, projectsData, var
             highlights: project.highlights || [],
             stack: project.stack || [],
             skills: project.skills || [],
-            url: project.url || null
+            url: project.url || (isAward ? project.image : null),
+            linkLabel: isAward ? 'View certificate' : 'Open project'
         };
     };
 
     const handleCardClick = async (clickedIndex) => {
+        console.log('[card-click]', variant, clickedIndex, { selectedCard, globalIsAnimating });
         if (globalIsAnimating) return;
 
         // Unlock inspect achievement
         unlockAchievement('gallery_inspect');
 
-        // Projects and Experience expand into a spacious paper document.
-        // Awards and extracurricular keep their original flip-card behavior.
-        if (variant === 'gallery' || variant === 'experience') {
+        // Projects, Experience and Awards expand into a spacious paper document.
+        // Extracurricular keeps its original flip-card behavior.
+        if (variant === 'gallery' || variant === 'experience' || variant === 'awards') {
             openOverlay(buildCardOverlay(projects[clickedIndex]));
             return;
         }
@@ -1668,6 +1673,7 @@ const AwardBackImage = ({ src, position, size, onClick }) => {
             position={position}
             onClick={(e) => {
                 e.stopPropagation();
+                console.log('[award-image-click]', src);
                 onClick?.(src);
             }}
             onPointerOver={() => { document.body.style.cursor = 'pointer'; }}

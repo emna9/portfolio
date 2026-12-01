@@ -132,7 +132,7 @@ const CardDetailsOverlay = ({ content, isOpen, isMobile, onClose }) => {
                                     target="_blank"
                                     rel="noopener noreferrer"
                                 >
-                                    Open project ↗
+                                    {content.linkLabel || 'Open project'} ↗
                                 </a>
                             )}
                         </footer>
