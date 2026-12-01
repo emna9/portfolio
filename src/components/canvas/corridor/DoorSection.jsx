@@ -209,7 +209,6 @@ const DoorSection = ({
             setIsInsideRoom(false);
             setIsAnimating(false);
             setShouldRenderRoom(false); // Unmount room content
-            setIsRoomLoading(false);
             setIsTiltLocked(false);
             setRoomReady(false);
             roomReadyRef.current = false;
