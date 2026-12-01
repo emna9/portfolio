@@ -1202,3 +1202,12 @@ $wine: #632B3B;
         box-shadow: 0 10px 22px rgba(66, 42, 40, 0.14);
     }
 }
+
+// Transparent blocker so clicks cannot reach the canvas while a room loads.
+.room-loading-blocker {
+    position: fixed;
+    inset: 0;
+    z-index: 450;
+    pointer-events: auto;
+    cursor: default;
+}

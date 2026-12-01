@@ -100,6 +100,11 @@ const GuidanceUI = () => {
 
     return (
         <div className="guidance-ui">
+            {/* Block canvas/card clicks while the room is preparing or teleporting */}
+            {(isRoomLoading || isTeleporting) && (
+                <div className="room-loading-blocker" aria-hidden="true" />
+            )}
+
             {/* Floating door bubble */}
             {bubble && (
                 <div
