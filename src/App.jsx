@@ -16,7 +16,6 @@ import ScreenReaderOverlay from './components/ui/ScreenReaderOverlay';
 import GuidanceUI from './components/ui/GuidanceUI';
 import TopNav from './components/ui/TopNav';
 import AvatarGuide from './components/ui/AvatarGuide';
-import AvatarChat from './components/ui/AvatarChat';
 import { GuidanceProvider, useGuidance } from './context/GuidanceContext';
 import { useDocumentMeta } from './hooks/useDocumentMeta';
 import { initSfx } from './utils/sfx';
@@ -308,7 +307,6 @@ function AppContent() {
               <PaperTransition />
               <ScreenReaderOverlay />
               <AvatarGuide />
-              <AvatarChat />
               <InteractionBlocker />
               <GuidanceUI />
             </>
