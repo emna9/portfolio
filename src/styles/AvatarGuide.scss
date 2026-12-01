@@ -84,6 +84,114 @@ $rust: #B77F7D;
     }
 }
 
+// Small thought bubble beside the avatar's head. Click to open the side chat.
+.avatar-thought {
+    position: absolute;
+    left: 50%;
+    top: calc((1 - var(--avatar-scale, 0.8)) * 460px + 12px);
+    transform: translateX(-92px);
+    z-index: 8;
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 0;
+    border: 1px solid rgba(66, 42, 40, 0.22);
+    border-radius: 50%;
+    background: $paper;
+    box-shadow: 0 8px 20px rgba(60, 34, 24, 0.18);
+    pointer-events: auto;
+    cursor: pointer;
+    animation: avatarThoughtIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: transform 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+
+    &__dots {
+        display: flex;
+        align-items: center;
+        gap: 3px;
+        flex: 0 0 auto;
+    }
+
+    &__dots span {
+        width: 4px;
+        height: 4px;
+        border-radius: 50%;
+        background: $wine;
+        opacity: 0.4;
+        animation: avatarThoughtDot 1.15s infinite ease-in-out;
+    }
+
+    &__dots span:nth-child(2) {
+        animation-delay: 0.14s;
+    }
+
+    &__dots span:nth-child(3) {
+        animation-delay: 0.28s;
+    }
+
+    &::before,
+    &::after {
+        content: '';
+        position: absolute;
+        border-radius: 50%;
+        background: $paper;
+        border: 1px solid rgba(66, 42, 40, 0.22);
+    }
+
+    &::before {
+        right: -8px;
+        bottom: -3px;
+        width: 6px;
+        height: 6px;
+    }
+
+    &::after {
+        right: -2px;
+        bottom: 5px;
+        width: 9px;
+        height: 9px;
+    }
+
+    &:hover {
+        transform: translateX(-92px) translateY(-2px) scale(1.04);
+        background: #FFFAF0;
+        box-shadow: 0 12px 26px rgba(60, 34, 24, 0.24);
+    }
+
+    &:focus-visible {
+        outline: 2px solid $wine;
+        outline-offset: 3px;
+    }
+}
+
+body.avatar-chat-open .avatar-thought {
+    display: none;
+}
+
+@keyframes avatarThoughtIn {
+    from {
+        opacity: 0;
+        transform: translateX(-92px) translateY(5px) scale(0.9);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(-92px) translateY(0) scale(1);
+    }
+}
+
+@keyframes avatarThoughtDot {
+    0%, 70%, 100% {
+        opacity: 0.35;
+        transform: translateY(0);
+    }
+    30% {
+        opacity: 1;
+        transform: translateY(-3px);
+    }
+}
+
 .avatar-svg {
     width: 100%;
     height: 100%;
@@ -413,6 +521,7 @@ $rust: #B77F7D;
             box-shadow: 1px 1px 0 $ink;
         }
     }
+
 }
 
 .avatar-btn {
@@ -528,6 +637,19 @@ $rust: #B77F7D;
     }
 }
 
+// During the first tour, move the bubble beside Emna on desktop so the big
+// interior door and its “while (true) { explore(); }” sign stay visible.
+@media (min-width: 1000px) {
+    .avatar-guide.is-tutorial .avatar-speech {
+        left: calc(50% + 270px);
+        bottom: calc(var(--avatar-scale, 0.8) * 460px + 40px);
+    }
+
+    .avatar-guide.is-tutorial .avatar-speech__tail {
+        left: 26px;
+    }
+}
+
 // === RESPONSIVE ===
 @media (max-width: 640px) {
     .avatar-speech {
@@ -557,7 +679,9 @@ $rust: #B77F7D;
     .avatar-leg,
     .avatar-arm,
     .avatar-front,
-    .avatar-eyes {
+    .avatar-eyes,
+    .avatar-thought,
+    .avatar-thought__dots span {
         animation: none !important;
     }
 

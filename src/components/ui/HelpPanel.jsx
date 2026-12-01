@@ -20,6 +20,13 @@ const HelpPanel = ({ isOpen, onClose }) => {
     const closeRef = useRef(null);
     const panelRef = useRef(null);
 
+    // Keep this toggle in sync with the speaker control in the app bar.
+    useEffect(() => {
+        const onSfxChange = (event) => setSfxOn(Boolean(event.detail));
+        window.addEventListener('sketch-sfx-changed', onSfxChange);
+        return () => window.removeEventListener('sketch-sfx-changed', onSfxChange);
+    }, []);
+
     // Freeze walking and hide the door bubble while Help is open.
     useEffect(() => {
         setHelpOpen(isOpen);

@@ -65,7 +65,14 @@ const CardDetailsOverlay = ({ content, isOpen, isMobile, onClose }) => {
                     <header className="card-details__header">
                         <div className="card-details__heading">
                             <span className="card-details__kicker">{label}</span>
-                            <h2 id="card-details-title">{content.title}</h2>
+                            <div className="card-details__title-row">
+                                {content.logo && (
+                                    <span className="card-details__logo">
+                                        <img src={content.logo} alt="" loading="lazy" decoding="async" />
+                                    </span>
+                                )}
+                                <h2 id="card-details-title">{content.title}</h2>
+                            </div>
                             {meta && <p className="card-details__meta">{meta}</p>}
                         </div>
                         <button
@@ -93,6 +100,29 @@ const CardDetailsOverlay = ({ content, isOpen, isMobile, onClose }) => {
                                         <li key={index}>{item}</li>
                                     ))}
                                 </ul>
+                            </div>
+                        )}
+
+                        {content.certificate && (
+                            <div className="card-details__section card-details__section--certificate">
+                                <h3>Certificate</h3>
+                                <a
+                                    className="card-details__certificate"
+                                    href={content.certificate}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    aria-label={`Open ${content.title} certificate in a new tab`}
+                                >
+                                    <img
+                                        src={content.certificate}
+                                        alt={`${content.title} certificate`}
+                                        loading="lazy"
+                                        decoding="async"
+                                    />
+                                    <span className="card-details__certificate-caption">
+                                        Click to open the full certificate ↗
+                                    </span>
+                                </a>
                             </div>
                         )}
 

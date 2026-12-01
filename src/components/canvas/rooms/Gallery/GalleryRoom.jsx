@@ -129,7 +129,7 @@ const BIRD_HEIGHT = 0.35;
 const RIGHT_CROP_AMOUNT = 0.2;
 
 const GalleryRoom = ({ showRoom, onReady, isExiting, isWarmup, projectsData, variant = 'gallery' }) => {
-    const { openOverlay, isTeleporting } = useScene();
+    const { openOverlay, overlayContent, isTeleporting } = useScene();
     const { showTutorial, unlockAchievement, hidePopup } = useAchievements();
     const { globalVolume, isMuted } = useAudio();
     const effectiveVolume = isMuted ? 0 : AUDIO_SETTINGS.volume * globalVolume;
@@ -146,6 +146,7 @@ const GalleryRoom = ({ showRoom, onReady, isExiting, isWarmup, projectsData, var
     const targetScroll = useRef(0);
     const currentScroll = useRef(0);
     const [selectedCard, setSelectedCard] = useState(null);
+    const [focusedCard, setFocusedCard] = useState(0);
     const [globalIsAnimating, setGlobalIsAnimating] = useState(false);
     const cardRefs = useRef([]);
 
@@ -194,6 +195,7 @@ const GalleryRoom = ({ showRoom, onReady, isExiting, isWarmup, projectsData, var
 
     const buildCardOverlay = (project) => {
         const isAward = variant === 'awards';
+        const isExtra = variant === 'extracurricular';
         let description = project.description || '';
         if (variant === 'experience' && project.role && project.period) {
             description = description.replace(/^[^.]+[.]\s*/, '');
@@ -202,55 +204,39 @@ const GalleryRoom = ({ showRoom, onReady, isExiting, isWarmup, projectsData, var
         return {
             layout: 'card_details',
             title: project.cardTitle ? project.cardTitle.replace(/\n/g, ' ') : project.title,
-            label: isAward ? 'RECOGNITION' : (variant === 'experience' ? 'EXPERIENCE' : 'PROJECT'),
+            label: isAward
+                ? 'RECOGNITION'
+                : (isExtra ? 'EXTRACURRICULAR' : (variant === 'experience' ? 'EXPERIENCE' : 'PROJECT')),
             platformConfig: {
                 label: isAward
                     ? 'AWARD & RECOGNITION'
-                    : (variant === 'experience' ? 'EXPERIENCE RECORD' : 'PROJECT DOSSIER')
+                    : (isExtra
+                        ? 'EXTRACURRICULAR RECORD'
+                        : (variant === 'experience' ? 'EXPERIENCE RECORD' : 'PROJECT DOSSIER'))
             },
             role: project.role,
             period: project.period,
+            organization: project.organization,
+            logo: project.logo || null,
             description,
             highlights: project.highlights || [],
             stack: project.stack || [],
             skills: project.skills || [],
+            certificate: isAward ? project.image : null,
             url: project.url || (isAward ? project.image : null),
-            linkLabel: isAward ? 'View certificate' : 'Open project'
+            linkLabel: isAward ? 'Open certificate' : (isExtra ? 'View club on LinkedIn' : 'Open project')
         };
     };
 
     const handleCardClick = async (clickedIndex) => {
-        console.log('[card-click]', variant, clickedIndex, { selectedCard, globalIsAnimating });
         if (globalIsAnimating) return;
 
         // Unlock inspect achievement
         unlockAchievement('gallery_inspect');
+        setFocusedCard(clickedIndex);
 
-        // Projects, Experience and Awards expand into a spacious paper document.
-        // Extracurricular keeps its original flip-card behavior.
-        if (variant === 'gallery' || variant === 'experience' || variant === 'awards') {
-            openOverlay(buildCardOverlay(projects[clickedIndex]));
-            return;
-        }
-
-        if (selectedCard === clickedIndex) {
-            setGlobalIsAnimating(true);
-            await cardRefs.current[clickedIndex].closeCard();
-            setSelectedCard(null);
-            setGlobalIsAnimating(false);
-        } else if (selectedCard !== null) {
-            setGlobalIsAnimating(true);
-            await cardRefs.current[selectedCard].closeCard();
-            setSelectedCard(null);
-            await cardRefs.current[clickedIndex].openCard();
-            setSelectedCard(clickedIndex);
-            setGlobalIsAnimating(false);
-        } else {
-            setGlobalIsAnimating(true);
-            await cardRefs.current[clickedIndex].openCard();
-            setSelectedCard(clickedIndex);
-            setGlobalIsAnimating(false);
-        }
+        // Every card in the house now expands into a spacious paper document.
+        openOverlay(buildCardOverlay(projects[clickedIndex]));
     };
 
     // Track if we've signaled ready
@@ -298,9 +284,9 @@ const GalleryRoom = ({ showRoom, onReady, isExiting, isWarmup, projectsData, var
         return () => mq.removeEventListener('change', handleHoverChange);
     }, []);
 
-    // Projects and Experience use the new archival paper card. Awards and
-    // extracurricular keep their original illustrated cards.
-    const isVintage = variant === 'gallery' || variant === 'experience';
+    // Projects, Experience and Extracurricular use the archival paper card.
+    // Awards keep their original illustrated hanging card.
+    const isVintage = variant === 'gallery' || variant === 'experience' || variant === 'extracurricular';
     const gap = isVintage ? 3.1 : 2.5;
 
     const vintageFrontTexture = useTexture('textures/gallery/card-front-vintage.webp');
@@ -380,6 +366,51 @@ const GalleryRoom = ({ showRoom, onReady, isExiting, isWarmup, projectsData, var
             onComplete: onComplete
         });
     };
+
+    // Keyboard: ← / → browse the hanging cards, Enter opens the focused one.
+    // This works in Projects, Experience, Rewards and Extracurricular.
+    useEffect(() => {
+        if (!showRoom || isWarmup || isTransitioning) return undefined;
+
+        const handleKeyDown = (event) => {
+            if (overlayContent || isTeleporting || isExiting || globalIsAnimating) return;
+            if (event.altKey || event.ctrlKey || event.metaKey) return;
+
+            const target = event.target;
+            if (target instanceof HTMLElement && target.closest('input, textarea, select, [contenteditable="true"]')) {
+                return;
+            }
+
+            if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+                event.preventDefault();
+                const direction = event.key === 'ArrowRight' ? 1 : -1;
+                setFocusedCard((previous) => {
+                    const next = (previous + direction + cardCount) % cardCount;
+                    scrollToIndex(next);
+                    return next;
+                });
+                return;
+            }
+
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                handleCardClick(focusedCard);
+            }
+        };
+
+        window.addEventListener('keydown', handleKeyDown);
+        return () => window.removeEventListener('keydown', handleKeyDown);
+    }, [
+        showRoom,
+        isWarmup,
+        isTransitioning,
+        overlayContent,
+        isTeleporting,
+        isExiting,
+        globalIsAnimating,
+        focusedCard,
+        cardCount
+    ]);
 
     // --- INTERACTION ---
     const lastTouchX = useRef(0);
@@ -581,6 +612,7 @@ const GalleryRoom = ({ showRoom, onReady, isExiting, isWarmup, projectsData, var
                             materials={materials}
                             curve={curve}
                             isSelected={selectedCard === i}
+                            isFocused={focusedCard === i}
                             scrollToIndex={scrollToIndex}
                             onClick={handleCardClick}
                             isMobile={!canHover} // Use hover capability for mobile behavior logic
@@ -751,7 +783,7 @@ const FlyingBird = ({ texture }) => {
 };
 
 // Sub-component for individual project cards
-const ProjectCard = memo(forwardRef(({ index, project, clothespinTexture, currentScroll, materials, curve, isSelected, scrollToIndex, onClick, isMobile, isTransitioning, paintProgress, roomOrigin, total, gap, variant, onAwardImageClick }, ref) => {
+const ProjectCard = memo(forwardRef(({ index, project, clothespinTexture, currentScroll, materials, curve, isSelected, isFocused, scrollToIndex, onClick, isMobile, isTransitioning, paintProgress, roomOrigin, total, gap, variant, onAwardImageClick }, ref) => {
     const cardRef = useRef();
     const paperRef = useRef(); // Ref for the moving part (Paper)
     const materialRef = useRef();
@@ -777,12 +809,12 @@ const ProjectCard = memo(forwardRef(({ index, project, clothespinTexture, curren
     const paperAudioRef = useRef();
     const { globalVolume, isMuted } = useAudio();
 
-    const isVintageCard = variant === 'gallery' || variant === 'experience';
+    const isVintageCard = variant === 'gallery' || variant === 'experience' || variant === 'extracurricular';
     const cardWidth = isVintageCard ? 2.1 : 1.5;
     const cardHeight = isVintageCard ? 2.7 : 2.0;
     const paperBaseY = isVintageCard ? -1.45 : -1.1;
     const displayTitle = project.cardTitle || project.title;
-    const frontSummary = project.role && project.period
+    const frontSummary = variant === 'experience' && project.role && project.period
         ? (project.description || '').replace(/^[^.]+[.]\s*/, '')
         : (project.description || '');
     const frontTags = (project.stack && project.stack.length > 0
@@ -1154,7 +1186,7 @@ const ProjectCard = memo(forwardRef(({ index, project, clothespinTexture, curren
         const time = state.clock.getElapsedTime();
         const wind = variant === 'awards' ? 0 : Math.sin(time * swaySpeed.current + swayOffset.current) * 0.05;
 
-        const hovering = isVintageCard && hovered && !isSelected;
+        const hovering = isVintageCard && (hovered || isFocused) && !isSelected;
         cardRef.current.rotation.z = wind + (hovering ? 0.025 : 0);
         cardRef.current.rotation.x = 0;
 
@@ -1444,7 +1476,9 @@ const ProjectCard = memo(forwardRef(({ index, project, clothespinTexture, curren
                             anchorY="middle"
                             letterSpacing={0.12}
                         >
-                            {variant === 'experience' ? 'EXPERIENCE RECORD' : 'PROJECT DOSSIER'}
+                            {variant === 'experience'
+                                ? 'EXPERIENCE RECORD'
+                                : (variant === 'extracurricular' ? 'EXTRACURRICULAR RECORD' : 'PROJECT DOSSIER')}
                         </Text>
 
                         <mesh position={[0, 0.52, 0]}>

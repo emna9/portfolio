@@ -1,6 +1,5 @@
 import { useMemo } from 'react';
 import { useTexture } from '@react-three/drei';
-import { Text } from '@react-three/drei';
 import * as THREE from 'three';
 
 /**
@@ -15,6 +14,7 @@ const MainDoorInterior = () => {
     const wallTexture = useTexture('textures/corridor/wall_texture.webp');
     const frameTexture = useTexture('textures/doors/frame_sketch.webp');
     const doorTexture = useTexture('textures/doors/door_main_clean.webp');
+    const whileTrueTexture = useTexture('textures/corridor/decorations/while_true_loop.webp');
 
     const materials = useMemo(() => {
         const floor = floorTexture.clone();
@@ -33,9 +33,15 @@ const MainDoorInterior = () => {
             ceiling: new THREE.MeshBasicMaterial({ color: '#fbf3e4', side: THREE.DoubleSide }),
             frame: new THREE.MeshBasicMaterial({ map: frameTexture, color: '#422A28', transparent: true, alphaTest: 0.1, side: THREE.DoubleSide }),
             door: new THREE.MeshBasicMaterial({ map: doorTexture, color: '#3E2A24', side: THREE.DoubleSide }),
-            sign: new THREE.MeshBasicMaterial({ color: '#F3EBDD', side: THREE.DoubleSide }),
+            sign: new THREE.MeshBasicMaterial({
+                map: whileTrueTexture,
+                color: '#F3EBDD',
+                transparent: true,
+                alphaTest: 0.1,
+                side: THREE.DoubleSide
+            }),
         };
-    }, [floorTexture, wallTexture, frameTexture, doorTexture]);
+    }, [floorTexture, wallTexture, frameTexture, doorTexture, whileTrueTexture]);
 
     return (
         <group>
@@ -75,31 +81,9 @@ const MainDoorInterior = () => {
             </mesh>
 
             {/* while-loop sign above the main door */}
-            <mesh position={[0, 0.95, 21.9]} rotation={[0, Math.PI, 0]} material={materials.sign}>
-                <planeGeometry args={[1.7, 0.32]} />
+            <mesh position={[0, 1.18, 21.9]} rotation={[0, Math.PI, 0]} material={materials.sign}>
+                <planeGeometry args={[1.8, 1.8 / 1.833]} />
             </mesh>
-            <Text
-                position={[0, 1.02, 21.89]}
-                rotation={[0, Math.PI, 0]}
-                fontSize={0.08}
-                color="#4a2c22"
-                anchorX="center"
-                anchorY="middle"
-                font="fonts/CabinSketch-Bold.ttf"
-            >
-                while (true) {'{'}
-            </Text>
-            <Text
-                position={[0, 0.88, 21.89]}
-                rotation={[0, Math.PI, 0]}
-                fontSize={0.08}
-                color="#4a2c22"
-                anchorX="center"
-                anchorY="middle"
-                font="fonts/CabinSketch-Bold.ttf"
-            >
-                explore(); {'}'}
-            </Text>
         </group>
     );
 };

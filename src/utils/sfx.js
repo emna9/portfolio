@@ -21,6 +21,9 @@ export const setSfxEnabled = (value) => {
     } catch {
         // Ignore storage failures.
     }
+    if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('sketch-sfx-changed', { detail: enabled }));
+    }
     if (enabled) initSfx();
 };
 

@@ -219,6 +219,31 @@ const AboutRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
         };
     }, []);
 
+    // Keyboard flight: ↑/↓ or ←/→ move through the story.
+    useEffect(() => {
+        if (!showRoom) return undefined;
+
+        const onKeyDown = (event) => {
+            if (overlayRef.current) return;
+            if (event.altKey || event.ctrlKey || event.metaKey) return;
+
+            const target = event.target;
+            if (target instanceof HTMLElement && target.closest('input, textarea, select, [contenteditable="true"]')) {
+                return;
+            }
+
+            const forward = event.key === 'ArrowDown' || event.key === 'ArrowRight';
+            const backward = event.key === 'ArrowUp' || event.key === 'ArrowLeft';
+            if (!forward && !backward) return;
+
+            event.preventDefault();
+            scrollVelocity.current += forward ? 0.16 : -0.16;
+        };
+
+        window.addEventListener('keydown', onKeyDown);
+        return () => window.removeEventListener('keydown', onKeyDown);
+    }, [showRoom]);
+
     return (
         <group ref={roomRef} position={[0, 0, -25]}>
             {!isWarmup && (

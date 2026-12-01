@@ -139,13 +139,74 @@
         }
     }
 
+    &__actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-left: 4px;
+        flex: 0 0 auto;
+    }
+
+    &__icon {
+        display: grid;
+        place-items: center;
+        width: 36px;
+        height: 36px;
+        padding: 0;
+        border: 1px solid rgba(66, 42, 40, 0.24);
+        border-radius: 50%;
+        background: rgba(255, 250, 240, 0.55);
+        color: var(--color-burgundy, #632B3B);
+        cursor: pointer;
+        transition: background var(--transition-ui, 0.22s ease), transform var(--transition-ui, 0.22s ease), opacity var(--transition-ui, 0.22s ease);
+
+        svg {
+            width: 17px;
+            height: 17px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.9;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .top-nav__icon-dot {
+            fill: currentColor;
+            stroke: none;
+        }
+
+        &:hover {
+            background: var(--color-burgundy, #632B3B);
+            color: var(--color-ivory, #F3EBDD);
+            transform: translateY(-1px);
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--color-burgundy, #632B3B);
+            outline-offset: 3px;
+        }
+
+        &.is-muted {
+            opacity: 0.55;
+        }
+
+        &.is-open {
+            background: var(--color-burgundy, #632B3B);
+            color: var(--color-ivory, #F3EBDD);
+        }
+
+        &--exit:hover {
+            background: var(--color-mahogany, #422A28);
+        }
+    }
+
     &__menu {
         display: none;
         flex-direction: column;
         justify-content: center;
         gap: 5px;
-        width: 38px;
-        height: 38px;
+        width: 36px;
+        height: 36px;
         border: 1px solid rgba(66, 42, 40, 0.25);
         border-radius: 50%;
         background: transparent;
@@ -208,7 +269,7 @@
     .top-nav {
         &__inner {
             padding: 0 16px;
-            gap: 12px;
+            gap: 10px;
         }
 
         &__links {
@@ -221,6 +282,34 @@
 
         &.is-open &__mobile {
             display: flex;
+        }
+    }
+}
+
+@media (max-width: 520px) {
+    .top-nav {
+        &__inner {
+            padding: 0 10px;
+            gap: 6px;
+        }
+
+        &__brand-role {
+            display: none;
+        }
+
+        &__actions {
+            gap: 5px;
+        }
+
+        &__icon,
+        &__menu {
+            width: 32px;
+            height: 32px;
+        }
+
+        &__icon svg {
+            width: 15px;
+            height: 15px;
         }
     }
 }

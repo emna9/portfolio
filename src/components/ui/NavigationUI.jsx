@@ -1,525 +1,152 @@
-import { useState, useEffect, useRef } from 'react';
-import gsap from 'gsap';
+import { useEffect, useState } from 'react';
 import { useScene } from '../../context/SceneContext';
-import { useAudio } from '../../context/AudioManager';
-import { setMusicVolume, getMusicVolume } from '../../utils/audioManager';
-import AchievementPopup from './AchievementPopup';
-import HelpPanel from './HelpPanel';
-import { lockControls, unlockControls } from '../../utils/controls';
 import { useGuidance } from '../../context/GuidanceContext';
-import { isSfxEnabled, setSfxEnabled, playWelcome } from '../../utils/sfx';
+import AchievementPopup from './AchievementPopup';
+import { ROOM_ORDER } from '../../data/doorContent';
 import '../../styles/NavigationUI.scss';
 
-// Room data for the map - positions are percentages on the map image
-// These positions correspond to the visual elements on the map
-const ROOMS = [
-    { id: 'about', label: 'ABOUT', x: 25, y: 45, icon: 'images/map-icons/about.webp' },
-    { id: 'gallery', label: 'PROJECTS', x: 25, y: 76, icon: 'images/map-icons/gallery.webp' },
-    { id: 'contact', label: 'CONTACT', x: 75, y: 14, icon: 'images/map-icons/contact.webp' },
-    { id: 'experience', label: 'EXPERIENCE', x: 75, y: 45, icon: 'images/map-icons/experience.webp' },
-    { id: 'rewards', label: 'REWARDS', x: 25, y: 14, icon: 'images/map-icons/rewards.webp' },
-    { id: 'extracurricular', label: 'EXTRACURRICULAR', x: 75, y: 76, icon: 'images/map-icons/extracurricular.webp' },
-];
+const CARD_ROOMS = ['gallery', 'experience', 'rewards', 'extracurricular'];
 
-// Pin starting position - the dashed circle at the bottom of the tower
-const PIN_START_POSITION = { x: 50.5, y: 97 };
-
+/**
+ * NavigationUI
+ *
+ * In-room navigation only:
+ * - explicit “Next room” and “Exit room” buttons with icons and labels
+ * - keyboard hints for the different kinds of rooms
+ * Sound, help and exit live in the fixed TopNav app bar.
+ */
 const NavigationUI = () => {
-    const { currentRoom, isInRoom, requestExit, hasEntered, teleportTo, isTeleporting } = useScene();
-    const { isMuted, toggleMute, globalVolume, setGlobalVolume } = useAudio();
+    const {
+        currentRoom,
+        isInRoom,
+        requestExit,
+        hasEntered,
+        teleportTo,
+        isTeleporting,
+        overlayContent
+    } = useScene();
     const { avatarSpeaking, tutorialOpen, closeTutorial } = useGuidance();
-    const [isMenuOpen, setIsMenuOpen] = useState(false);
-    const [hoveredRoom, setHoveredRoom] = useState(null);
-    const [isExiting, setIsExiting] = useState(false); // Track when back button is clicked
-
-    // Audio controls state
-    const [isAudioMenuOpen, setIsAudioMenuOpen] = useState(false);
-    const [isHelpOpen, setIsHelpOpen] = useState(false);
-    const [bgmVol, setBgmVol] = useState(0.3);
-    const [isUIHidden, setIsUIHidden] = useState(false);
-    const [sfxOn, setSfxOn] = useState(isSfxEnabled);
-
-    // Refs for focus management
-    const mapPanelRef = useRef();
-    const mapCloseRef = useRef();
+    const [isExiting, setIsExiting] = useState(false);
 
     useEffect(() => {
-        const handleInspectChange = (e) => {
-            setIsUIHidden(e.detail);
-            if (e.detail) {
-                setIsMenuOpen(false);
-                setIsAudioMenuOpen(false);
-                setIsHelpOpen(false);
-            }
-        };
-        window.addEventListener('inspectChange', handleInspectChange);
-        return () => window.removeEventListener('inspectChange', handleInspectChange);
-    }, []);
-
-    const paintedMapsRefs = {
-        about: useRef(),
-        gallery: useRef(),
-        contact: useRef(),
-        experience: useRef()
-    };
-
-    useEffect(() => {
-        // About (zone: left 10%, top 20%, width 30%, height 35%)
-        // -> X: 10% to 40%, Y: 20% to 55%
-        if (paintedMapsRefs.about.current) {
-            gsap.to(paintedMapsRefs.about.current, {
-                clipPath: (hoveredRoom === 'about' || currentRoom === 'about')
-                    ? 'polygon(10% 20%, 40% 20%, 40% 55%, 10% 55%)'
-                    : 'polygon(10% 20%, 10% 20%, 10% 55%, 10% 55%)',
-                duration: 0.5,
-                ease: "power2.out"
-            });
-        }
-
-        // Gallery (zone: left 10%, bottom 8%, width 30%, height 35%)
-        // -> X: 10% to 40%, Y: 57% to 92% (since bottom=8% means top is 100-8-35=57%)
-        if (paintedMapsRefs.gallery.current) {
-            gsap.to(paintedMapsRefs.gallery.current, {
-                clipPath: (hoveredRoom === 'gallery' || currentRoom === 'gallery')
-                    ? 'polygon(10% 57%, 40% 57%, 40% 92%, 10% 92%)'
-                    : 'polygon(10% 57%, 10% 57%, 10% 92%, 10% 92%)',
-                duration: 0.5,
-                ease: "power2.out"
-            });
-        }
-
-        // Contact (zone: right 5%, top 10%, width 35%, height 25%)
-        // -> X: 60% to 95% (since right=5% means left is 100-5-35=60%), Y: 10% to 35%
-        if (paintedMapsRefs.contact.current) {
-            gsap.to(paintedMapsRefs.contact.current, {
-                clipPath: (hoveredRoom === 'contact' || currentRoom === 'contact')
-                    ? 'polygon(60% 10%, 95% 10%, 95% 35%, 60% 35%)'
-                    : 'polygon(95% 10%, 95% 10%, 95% 35%, 95% 35%)',
-                duration: 0.5,
-                ease: "power2.out"
-            });
-        }
-
-        // Experience (zone: right 15%, bottom 19%, width 25%, height 40%)
-        if (paintedMapsRefs.experience.current) {
-            gsap.to(paintedMapsRefs.experience.current, {
-                clipPath: (hoveredRoom === 'experience' || currentRoom === 'experience')
-                    ? 'polygon(60% 41%, 85% 41%, 85% 81%, 60% 81%)'
-                    : 'polygon(85% 41%, 85% 41%, 85% 81%, 85% 81%)',
-                duration: 0.5,
-                ease: "power2.out"
-            });
-        }
-    }, [hoveredRoom, currentRoom]);
-
-    useEffect(() => {
-        setBgmVol(getMusicVolume());
-
-        const handleMusicVolumeChange = (e) => {
-            setBgmVol(e.detail);
-        };
-        window.addEventListener('musicVolumeChanged', handleMusicVolumeChange);
-
-        return () => window.removeEventListener('musicVolumeChanged', handleMusicVolumeChange);
-    }, []);
-
-    const handleBgmChange = (val) => {
-        setBgmVol(val);
-        setMusicVolume(val);
-    };
-
-    // Close menu when entering a room or starting teleport
-    useEffect(() => {
-        if (isInRoom || isTeleporting) {
-            setIsMenuOpen(false);
-            setIsAudioMenuOpen(false);
-            setIsHelpOpen(false);
-            setIsExiting(false);
-        }
-    }, [isInRoom, isTeleporting]);
-
-    // Reset exiting state when not in room anymore
-    useEffect(() => {
-        if (!isInRoom) {
-            setIsExiting(false);
-        }
+        if (!isInRoom) setIsExiting(false);
     }, [isInRoom]);
 
-    // A4: Focus management for map panel — auto-focus, Escape, and focus trap
     useEffect(() => {
-        if (isMenuOpen) {
-            // Auto-focus on close button when map opens
-            setTimeout(() => mapCloseRef.current?.focus(), 100);
-        }
-    }, [isMenuOpen]);
+        if (isInRoom || isTeleporting) setIsExiting(false);
+    }, [isInRoom, isTeleporting]);
 
-    // Freeze walking while the map is open so keys don't move the camera.
-    useEffect(() => {
-        if (isMenuOpen) lockControls('map');
-        else unlockControls('map');
-        return () => unlockControls('map');
-    }, [isMenuOpen]);
+    const currentIndex = ROOM_ORDER.indexOf(currentRoom);
+    const nextRoom = currentIndex >= 0
+        ? ROOM_ORDER[(currentIndex + 1) % ROOM_ORDER.length]
+        : ROOM_ORDER[0];
+    const previousRoom = currentIndex >= 0
+        ? ROOM_ORDER[(currentIndex - 1 + ROOM_ORDER.length) % ROOM_ORDER.length]
+        : ROOM_ORDER[0];
 
-    // Global Escape key handler — closes any open panel
-    useEffect(() => {
-        const handleEscape = (e) => {
-            if (e.key === 'Escape') {
-                if (isMenuOpen) setIsMenuOpen(false);
-                if (isAudioMenuOpen) setIsAudioMenuOpen(false);
-                if (isHelpOpen) setIsHelpOpen(false);
-            }
-        };
-        window.addEventListener('keydown', handleEscape);
-        return () => window.removeEventListener('keydown', handleEscape);
-    }, [isMenuOpen, isAudioMenuOpen, isHelpOpen]);
-
-    // Focus trap handler for map panel
-    const handleMapKeyDown = (e) => {
-        if (e.key !== 'Tab' || !mapPanelRef.current) return;
-
-        const focusable = mapPanelRef.current.querySelectorAll(
-            'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
-        );
-        if (focusable.length === 0) return;
-
-        const first = focusable[0];
-        const last = focusable[focusable.length - 1];
-
-        if (e.shiftKey) {
-            // Shift+Tab on first element → wrap to last
-            if (document.activeElement === first) {
-                e.preventDefault();
-                last.focus();
-            }
-        } else {
-            // Tab on last element → wrap to first
-            if (document.activeElement === last) {
-                e.preventDefault();
-                first.focus();
-            }
-        }
-    };
-
-    const handleRoomClick = (roomId) => {
-        // Don't teleport to the same room or if already teleporting
-        if (roomId === currentRoom || isTeleporting) return;
-
-        // Close map first, then start teleport
-        setIsMenuOpen(false);
-        setIsAudioMenuOpen(false);
-        setIsHelpOpen(false);
+    const goToRoom = (roomId) => {
+        if (!roomId || roomId === currentRoom || isTeleporting) return;
         closeTutorial(true);
         teleportTo(roomId);
     };
 
-    const handleBackClick = () => {
-        setIsExiting(true); // Immediately start exit animation
-        // Request exit - DoorSection will handle the animation
+    const handleNextRoom = () => {
+        if (isTeleporting) return;
+        goToRoom(nextRoom);
+    };
+
+    const handleExitRoom = () => {
+        if (isExiting) return;
+        setIsExiting(true);
+        closeTutorial(true);
         requestExit();
     };
 
+    // Contact is the only room without cards: arrows change rooms there.
+    // Card rooms handle ←/→ and Enter themselves; About handles flight keys.
+    useEffect(() => {
+        if (!hasEntered || !isInRoom || currentRoom !== 'contact' || isTeleporting) {
+            return undefined;
+        }
+
+        const onKeyDown = (event) => {
+            if (event.altKey || event.ctrlKey || event.metaKey) return;
+            const target = event.target;
+            if (target instanceof HTMLElement && target.closest('input, textarea, select, [contenteditable="true"]')) {
+                return;
+            }
+
+            if (event.key === 'ArrowRight') {
+                event.preventDefault();
+                goToRoom(nextRoom);
+            } else if (event.key === 'ArrowLeft') {
+                event.preventDefault();
+                goToRoom(previousRoom);
+            }
+        };
+
+        window.addEventListener('keydown', onKeyDown);
+        return () => window.removeEventListener('keydown', onKeyDown);
+    }, [hasEntered, isInRoom, currentRoom, isTeleporting, nextRoom, previousRoom]);
+
+    const isCardRoom = CARD_ROOMS.includes(currentRoom);
+    const hint = !isInRoom
+        ? ''
+        : currentRoom === 'about'
+            ? '↑ ↓ or ← → fly through the story'
+            : currentRoom === 'contact'
+                ? '← → move between rooms'
+                : isCardRoom
+                    ? '← → browse cards · Enter opens a card'
+                    : '← → move between rooms';
+
     return (
-        <div className="navigation-ui">
+        <div className={`navigation-ui ${isInRoom ? 'is-in-room' : ''}`}>
             {/* Global Achievement Popup - hidden while Emna is speaking */}
             {!tutorialOpen && !avatarSpeaking && <AchievementPopup />}
 
-            {/* Back Button - Only visible in rooms, hides up when clicked */}
-            {hasEntered && isInRoom && (
-                <button
-                    className={`nav-btn back-btn ${isExiting ? 'exiting' : ''}`}
-                    onClick={handleBackClick}
-                    aria-label="Back to corridor"
-                >
-                    <svg viewBox="0 0 24 24" className="icon-back">
-                        <path d="M19 12H5M12 19l-7-7 7-7" />
-                    </svg>
-                </button>
-            )}
+            {hasEntered && isInRoom && !overlayContent && (
+                <>
+                    {hint && (
+                        <div className="room-keyhint" aria-hidden="true">
+                            {hint}
+                        </div>
+                    )}
 
-            {/* Right side controls - Only visible after entering */}
-            {hasEntered && (
-                <div className={`nav-controls ${isMenuOpen || isAudioMenuOpen ? 'menu-open' : ''} ${isUIHidden ? 'ui-hidden' : ''}`}>
-                    {/* Sound effects toggle */}
-                    <button
-                        className={`nav-btn sound-btn ${sfxOn ? '' : 'muted'}`}
-                        onClick={() => {
-                            const next = !sfxOn;
-                            setSfxOn(next);
-                            setSfxEnabled(next);
-                            if (next) playWelcome();
-                        }}
-                        aria-label={sfxOn ? 'Mute sound effects' : 'Enable sound effects'}
-                        title={sfxOn ? 'Sound effects on' : 'Sound effects off'}
-                        aria-pressed={sfxOn}
-                    >
-                        {sfxOn ? (
-                            <svg viewBox="0 0 24 24" className="icon-sound">
-                                <path d="M11 5L6 9H2v6h4l5 4V5z" />
-                                <path d="M15.5 8.5a5 5 0 0 1 0 7" />
-                                <path d="M18.5 5.5a9 9 0 0 1 0 13" />
+                    <div className="room-actions" role="group" aria-label="Room navigation">
+                        <button
+                            type="button"
+                            className="room-action room-action--next"
+                            onClick={handleNextRoom}
+                            disabled={isTeleporting}
+                            title={`Go to the next room`}
+                        >
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M3 21h18" />
+                                <path d="M5 21V4a1 1 0 0 1 1-1h7v18" />
+                                <path d="M16 12h5" />
+                                <path d="M18 9l3 3-3 3" />
                             </svg>
-                        ) : (
-                            <svg viewBox="0 0 24 24" className="icon-sound">
-                                <path d="M11 5L6 9H2v6h4l5 4V5z" />
-                                <line x1="16" y1="9" x2="22" y2="15" />
-                                <line x1="22" y1="9" x2="16" y2="15" />
+                            <span>Next room</span>
+                        </button>
+
+                        <button
+                            type="button"
+                            className={`room-action room-action--exit ${isExiting ? 'is-exiting' : ''}`}
+                            onClick={handleExitRoom}
+                            disabled={isExiting || isTeleporting}
+                            title="Return to the corridor"
+                        >
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M21 21H3" />
+                                <path d="M19 21V4a1 1 0 0 0-1-1H8v18" />
+                                <path d="M3 12h9" />
+                                <path d="M6 9l-3 3 3 3" />
                             </svg>
-                        )}
-                    </button>
-                    {/* Exit Portfolio Button */}
-                    <button
-                        className="nav-btn exit-btn"
-                        onClick={() => { window.location.href = window.location.origin + import.meta.env.BASE_URL; }}
-                        aria-label="Exit portfolio"
-                        title="Exit portfolio"
-                    >
-                        <svg viewBox="0 0 24 24" className="icon-exit">
-                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-                            <path d="M16 17l5-5-5-5" />
-                            <path d="M21 12H9" />
-                        </svg>
-                    </button>
-                    {/* Map Menu Button */}
-                    <button
-                        className={`nav-btn hamburger-btn ${isMenuOpen ? 'open' : ''}`}
-                        onClick={() => setIsMenuOpen(!isMenuOpen)}
-                        aria-label="Toggle menu"
-                        aria-expanded={isMenuOpen}
-                    >
-                        <svg viewBox="0 0 24 24" className="icon-map">
-                            <path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z" />
-                            <path d="M9 4v14M15 6v14" />
-                        </svg>
-                    </button>
-                    {/* Achievements Toggle Button */}
-                    <button
-                        className={`nav-btn achievements-btn ${isHelpOpen ? 'open' : ''}`}
-                        onClick={() => setIsHelpOpen(!isHelpOpen)}
-                        aria-label="Help and guide"
-                        aria-expanded={isHelpOpen}
-                    >
-                        <svg viewBox="0 0 24 24" className="icon-help">
-                            <circle cx="12" cy="12" r="9" fill="none" strokeWidth="2" />
-                            <path d="M9.6 9.2a2.5 2.5 0 0 1 4.8 1c0 1.7-2.4 2-2.4 3.6" fill="none" strokeWidth="2" strokeLinecap="round" />
-                            <circle cx="12" cy="17.3" r="1.1" fill="currentColor" stroke="none" />
-                        </svg>
-                    </button>
-                </div>
-            )}
-
-            {/* Map Panel - Drops from top when open */}
-            {hasEntered && (
-                <div className={`map-panel ${isMenuOpen ? 'open' : ''}`} inert={!isMenuOpen ? true : undefined} ref={mapPanelRef} onKeyDown={handleMapKeyDown} role="dialog" aria-label="Map">
-                    {/* SVG Border Overlay */}
-                    <svg
-                        className="map-border-overlay"
-                        viewBox="0 0 100 100"
-                        preserveAspectRatio="none"
-                        style={{
-                            position: 'absolute',
-                            top: 0,
-                            left: 0,
-                            width: '100%',
-                            height: '100%',
-                            pointerEvents: 'none',
-                            zIndex: 10
-                        }}
-                    >
-                        <path
-                            d="M 0 0 L 100 0 L 100 0 L 99 3 L 100 6 L 98 10 L 100 14 L 99 18 L 100 22 L 98 26 L 100 30 L 99 35 L 100 40 L 98 45 L 100 50 L 99 55 L 100 60 L 98 65 L 100 70 L 99 75 L 100 80 L 98 85 L 100 90 L 99 95 L 100 100 L 96 99 L 92 100 L 88 98 L 84 100 L 80 99 L 76 100 L 72 98 L 68 100 L 64 99 L 60 100 L 56 98 L 52 100 L 48 99 L 44 100 L 40 98 L 36 100 L 32 99 L 28 100 L 24 98 L 20 100 L 16 99 L 12 100 L 8 98 L 4 100 L 0 99 L 0.5 99.5 L 1 95 L 0 90 L 2 85 L 0 80 L 1 75 L 0 70 L 2 65 L 0 60 L 1 55 L 0 50 L 2 45 L 0 40 L 1 35 L 0 30 L 2 26 L 0 22 L 1 18 L 0 14 L 2 10 L 0 6 L 1 3 L 0 0 Z"
-                            fill="none"
-                            stroke="#1a1a1a"
-                            strokeWidth="0.5"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            vectorEffect="non-scaling-stroke"
-                        />
-                    </svg>
-
-                    <div className="map-content-clipped">
-                        <div className="map-header">
-                            <h3>MAP</h3>
-                            <button
-                                ref={mapCloseRef}
-                                className="close-btn"
-                                onClick={() => setIsMenuOpen(false)}
-                                aria-label="Close map"
-                            >
-                                <svg viewBox="0 0 24 24">
-                                    <path d="M18 6L6 18M6 6l12 12" />
-                                </svg>
-                            </button>
-                        </div>
-                        <div className="map-container">
-                            {/* Map background image */}
-                            <img src="images/map.webp" alt="Portfolio Map" className="map-image" />
-
-                            {/* Colored painted icons — always visible */}
-                            <img src="images/map_about_painted.webp" alt="" className="painted-map-layer" />
-                            <img src="images/map_gallery_painted.webp" alt="" className="painted-map-layer" />
-                            <img src="images/map_contact_painted.webp" alt="" className="painted-map-layer" />
-                            <img src="images/map_studio_painted.webp" alt="" className="painted-map-layer" />
-                            <img src="images/map_extracurricular_painted.webp" alt="" className="painted-map-layer" />
-
-                            {/* Hover Zones */}
-                            <button
-                                type="button"
-                                className="map-hover-zone zone-about"
-                                onMouseEnter={() => setHoveredRoom('about')}
-                                onMouseLeave={() => setHoveredRoom(null)}
-                                onFocus={() => setHoveredRoom('about')}
-                                onBlur={() => setHoveredRoom(null)}
-                                onClick={() => handleRoomClick('about')}
-                                aria-label="Teleport to About room"
-                            />
-                            <button
-                                type="button"
-                                className="map-hover-zone zone-gallery"
-                                onMouseEnter={() => setHoveredRoom('gallery')}
-                                onMouseLeave={() => setHoveredRoom(null)}
-                                onFocus={() => setHoveredRoom('gallery')}
-                                onBlur={() => setHoveredRoom(null)}
-                                onClick={() => handleRoomClick('gallery')}
-                                aria-label="Teleport to Gallery room"
-                            />
-                            <button
-                                type="button"
-                                className="map-hover-zone zone-contact"
-                                onMouseEnter={() => setHoveredRoom('contact')}
-                                onMouseLeave={() => setHoveredRoom(null)}
-                                onFocus={() => setHoveredRoom('contact')}
-                                onBlur={() => setHoveredRoom(null)}
-                                onClick={() => handleRoomClick('contact')}
-                                aria-label="Teleport to Contact room"
-                            />
-                            <button
-                                type="button"
-                                className="map-hover-zone zone-experience"
-                                onMouseEnter={() => setHoveredRoom('experience')}
-                                onMouseLeave={() => setHoveredRoom(null)}
-                                onFocus={() => setHoveredRoom('experience')}
-                                onBlur={() => setHoveredRoom(null)}
-                                onClick={() => handleRoomClick('experience')}
-                                aria-label="Teleport to Experience room"
-                            />
-
-                            {/* Permanent Map Text Labels */}
-                            <div className="map-room-label about">ABOUT</div>
-                            <div className="map-room-label gallery">PROJECTS</div>
-                            <div className="map-room-label contact">CONTACT</div>
-                            <div className="map-room-label experience">EXPERIENCE</div>
-                            <div className="map-room-label rewards">REWARDS</div>
-                            <div className="map-room-label extracurricular">EXTRACURRICULAR</div>
-
-                            {/* Pin slot markers */}
-                            {ROOMS.map((room) => (
-                                <button
-                                    key={room.id}
-                                    className={`pin-slot ${room.id === 'rewards' ? 'rewards-pin' : ''} ${currentRoom === room.id ? 'active' : ''} ${hoveredRoom === room.id ? 'hovered' : ''}`}
-                                    style={{ left: `${room.x}%`, top: `${room.y}%` }}
-                                    onClick={() => handleRoomClick(room.id)}
-                                    onMouseEnter={() => setHoveredRoom(room.id)}
-                                    onMouseLeave={() => setHoveredRoom(null)}
-                                    title={room.label}
-                                    aria-label={`Teleport to ${room.label} room`}
-                                >
-                                    <img src="images/pin-slot.webp" alt="" className="slot-image" />
-                                </button>
-                            ))}
-
-                            {/* Pin marker */}
-                            <div
-                                className="pin-marker"
-                                style={{
-                                    left: `${hoveredRoom
-                                        ? ROOMS.find(r => r.id === hoveredRoom)?.x || PIN_START_POSITION.x
-                                        : currentRoom && isInRoom
-                                            ? ROOMS.find(r => r.id === currentRoom)?.x || PIN_START_POSITION.x
-                                            : PIN_START_POSITION.x
-                                        }%`,
-                                    top: `${hoveredRoom
-                                        ? ROOMS.find(r => r.id === hoveredRoom)?.y || PIN_START_POSITION.y
-                                        : currentRoom && isInRoom
-                                            ? ROOMS.find(r => r.id === currentRoom)?.y || PIN_START_POSITION.y
-                                            : PIN_START_POSITION.y
-                                        }%`
-                                }}
-                            >
-                                <img src="images/pin.webp" alt="You are here" className="pin-image" />
-                            </div>
-                        </div>
+                            <span>Exit room</span>
+                        </button>
                     </div>
-                </div>
-            )}
-
-            {/* Audio Panel — drops down from the button */}
-            {hasEntered && (
-                <div className={`audio-panel ${isAudioMenuOpen ? 'open' : ''}`} inert={!isAudioMenuOpen ? true : undefined}>
-                    <div className="audio-card">
-                        <div className="audio-header">
-                            <h3>AUDIO SETTINGS</h3>
-                            <button
-                                className="close-btn"
-                                onClick={() => setIsAudioMenuOpen(false)}
-                                aria-label="Close audio settings"
-                            >
-                                <svg viewBox="0 0 24 24">
-                                    <path d="M18 6L6 18M6 6l12 12" />
-                                </svg>
-                            </button>
-                        </div>
-                        <div className="audio-sliders-container">
-                            <div className="slider-group">
-                                <div className="slider-label">
-                                    <span>Music</span>
-                                    <span>{Math.round(bgmVol * 100)}%</span>
-                                </div>
-                                <input
-                                    type="range"
-                                    min="0" max="1" step="0.01"
-                                    value={bgmVol}
-                                    onChange={(e) => handleBgmChange(parseFloat(e.target.value))}
-                                    className="paper-slider"
-                                    aria-label="Music volume"
-                                    aria-valuetext={`${Math.round(bgmVol * 100)} percent`}
-                                />
-                            </div>
-                            <div className="slider-group">
-                                <div className="slider-label">
-                                    <span>SFX</span>
-                                    <span>{Math.round(globalVolume * 100)}%</span>
-                                </div>
-                                <input
-                                    type="range"
-                                    min="0" max="1" step="0.01"
-                                    value={globalVolume}
-                                    onChange={(e) => setGlobalVolume(parseFloat(e.target.value))}
-                                    className="paper-slider"
-                                    aria-label="SFX volume"
-                                    aria-valuetext={`${Math.round(globalVolume * 100)} percent`}
-                                />
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            )}
-
-            {/* Help & guide panel */}
-            <HelpPanel
-                isOpen={isHelpOpen}
-                onClose={() => setIsHelpOpen(false)}
-            />
-
-            {/* Overlay to close menus */}
-            {(isMenuOpen || isAudioMenuOpen || isHelpOpen) && (
-                <div
-                    className="menu-overlay"
-                    onClick={() => {
-                        setIsMenuOpen(false);
-                        setIsAudioMenuOpen(false);
-                        setIsHelpOpen(false);
-                    }}
-                />
+                </>
             )}
         </div>
     );

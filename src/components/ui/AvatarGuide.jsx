@@ -11,7 +11,7 @@ const INTRO_STEPS = [
     {
         id: 'hello',
         kicker: 'A LITTLE HELLO',
-        text: "Oh, hello! Welcome to my little world! I'm Emna, a Software Engineering student passionate about AI, technology, and building creative things. Let me show you around!",
+        text: "Oh, hello! I'm Emna. I build and evaluate LLM-powered applications, RAG systems and ML pipelines with Python, hybrid retrieval and REST APIs. I'm looking for a 6-month final-year internship from January 2027. Let me show you around!",
         next: 'Show me around',
     },
     {
@@ -137,12 +137,16 @@ const AvatarGuide = () => {
     }, [hasEntered, isInRoom, isTeleporting, openTutorial]);
 
     useEffect(() => {
-        if (tutorialOpen) {
-            setStep(0);
-            wave();
-        } else if (welcomedRef.current) {
-            setIntroLookBack(false);
+        if (!tutorialOpen) {
+            if (welcomedRef.current) setIntroLookBack(false);
+            return undefined;
         }
+
+        setStep(0);
+        wave();
+        // Keep her gently waving while she explains the house.
+        const waveLoop = setInterval(wave, 5200);
+        return () => clearInterval(waveLoop);
     }, [tutorialOpen, wave]);
 
     useEffect(() => {
@@ -226,7 +230,7 @@ const AvatarGuide = () => {
             helpedRef.current = true;
             showGuideLine({
                 id: 'help',
-                text: 'Need a little help? Follow the arrows on the floor, or open the map to jump anywhere.',
+                text: 'Need a little help? Follow the arrows on the floor, or use the top bar to jump between sections.',
                 canEnter: false,
             });
         };
@@ -252,7 +256,7 @@ const AvatarGuide = () => {
     return (
         <div
             ref={avatarRef}
-            className={`avatar-guide ${waving ? 'is-waving' : ''} ${bubbleVisible ? 'is-talking' : ''}`}
+            className={`avatar-guide ${waving ? 'is-waving' : ''} ${bubbleVisible ? 'is-talking' : ''} ${tutorialOpen ? 'is-tutorial' : ''}`}
             data-moving="false"
             data-view="back"
             data-facing="center"
@@ -400,6 +404,23 @@ const AvatarGuide = () => {
                 </div>
             </div>
 
+            {!isInRoom && !isTeleporting && !tutorialOpen && !helpOpen && (
+                <button
+                    type="button"
+                    className="avatar-thought"
+                    onClick={() => window.dispatchEvent(new CustomEvent('open-avatar-chat'))}
+                    aria-label="Chat with Emna"
+                    aria-haspopup="dialog"
+                    title="Ask Emna"
+                >
+                    <span className="avatar-thought__dots" aria-hidden="true">
+                        <span />
+                        <span />
+                        <span />
+                    </span>
+                </button>
+            )}
+
             {bubbleVisible && (
                 <div className="avatar-speech" role="status" aria-live="polite">
                     <span className="avatar-speech__tail" aria-hidden="true" />
@@ -411,8 +432,8 @@ const AvatarGuide = () => {
                             </div>
                             <Typewriter
                                 key="landing"
-                                text="Hi, I'm Emna — a Software Engineering student passionate about AI and building creative things. Want to take a look at my portfolio? Click the door or press Enter."
-                                speed={20}
+                                text="I'm Emna — a Software Engineering student building and evaluating LLM-powered applications, RAG systems and ML pipelines. I work with Python, LLM benchmarking, hybrid retrieval and REST APIs. I'm seeking a 6-month final-year internship from January 2027. Want to see the house? Click the door or press Enter."
+                                speed={18}
                                 className="avatar-speech__text"
                             />
                             <button

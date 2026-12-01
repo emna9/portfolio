@@ -347,7 +347,7 @@ const IntroMilestone = ({ z, scrollProgressRef }) => {
                 ref={titleRef}
                 position={[0, 5, 0.1]}
                 fontSize={0.95}
-                color="#1a1a1a"
+                color="#632B3B"
                 anchorX="center"
                 anchorY="middle"
                 font="fonts/RubikScribble-Regular.ttf"
@@ -360,7 +360,7 @@ const IntroMilestone = ({ z, scrollProgressRef }) => {
                 ref={brandRef}
                 position={[0, 4.2, 0.1]}
                 fontSize={0.35}
-                color="#4a4a4a"
+                color="#805B46"
                 anchorX="center"
                 anchorY="middle"
                 font="fonts/CabinSketch-Bold.ttf"
@@ -608,7 +608,7 @@ const AwardsMilestone = ({ z, scrollProgressRef }) => {
             <Text
                 position={[0, 4, 0]}
                 fontSize={1.2}
-                color="#1a1a1a"
+                color="#632B3B"
                 anchorX="center"
                 anchorY="middle"
                 font="fonts/RubikScribble-Regular.ttf"
@@ -887,7 +887,7 @@ const JourneyMilestone = ({ z, scrollProgressRef }) => {
             <Text
                 position={[0, 5, 0.3]}
                 fontSize={1.2}
-                color="#1a1a1a"
+                color="#632B3B"
                 anchorX="center"
                 anchorY="middle"
                 font="fonts/RubikScribble-Regular.ttf"
@@ -899,7 +899,7 @@ const JourneyMilestone = ({ z, scrollProgressRef }) => {
             <Text
                 position={[0, 4.2, 0.3]}
                 fontSize={0.35}
-                color="#4a4a4a"
+                color="#805B46"
                 anchorX="center"
                 anchorY="middle"
                 font="fonts/CabinSketch-Regular.ttf"
@@ -1357,11 +1357,40 @@ const SkillBalloon = ({ config, revealFactorRef, spreadFactorRef, timeRef }) => 
     );
 };
 
+const SKILL_GROUPS = [
+    {
+        title: 'AI & LLM',
+        subtitle: 'Grounded, evaluated systems',
+        color: '#632B3B',
+        band: '#B77F7D',
+        items: ['RAG', 'LLM Benchmarking', 'LangChain', 'Prompt Engineering']
+    },
+    {
+        title: 'DATA & BACKEND',
+        subtitle: 'From raw data to APIs',
+        color: '#805B46',
+        band: '#C9A961',
+        items: ['Python', 'REST APIs', 'Data Preparation', 'SQL']
+    },
+    {
+        title: 'BUILDING',
+        subtitle: 'Interfaces and products',
+        color: '#3F5D52',
+        band: '#8FAF9B',
+        items: ['React', 'TypeScript', 'Node.js', 'Git']
+    }
+];
+
+/**
+ * SKILLS Milestone - Colourful paper boards
+ *
+ * Replaces the floating balloons with three editorial skill boards. Each board
+ * uses a vintage accent colour so the About section gains warmth without
+ * leaving the paper / ink visual language.
+ */
 const SkillsMilestone = ({ z, scrollProgressRef }) => {
-    const { camera, viewport } = useThree();
-    const isTouch = isTouchDevice();
     const groupRef = useRef();
-    // P2: Use refs instead of state to avoid 60 re-renders/sec inside useFrame
+    const boardRefs = useRef([]);
     const revealFactorRef = useRef(0);
     const spreadFactorRef = useRef(0);
     const timeRef = useRef(0);
@@ -1375,13 +1404,13 @@ const SkillsMilestone = ({ z, scrollProgressRef }) => {
         groupRef.current.visible = worldZ < MILESTONE_CORRIDOR_CLIP_Z;
         if (!groupRef.current.visible) return;
 
-        timeRef.current = state.clock.elapsedTime;
+        const time = state.clock.elapsedTime;
+        timeRef.current = time;
 
         // FIX: Use consistent distance based on scrollProgress + offset
         const distanceZ = z + scrollProgress - 55;
 
-        // Reveal effect (balloons float up)
-        // === EDYTUJ TUTAJ (SKILLS REVEAL) ===
+        // Reveal effect (boards rise into place)
         const revealStart = -100;
         const revealEnd = -25;
         let newRevealFactor = 0;
@@ -1396,31 +1425,37 @@ const SkillsMilestone = ({ z, scrollProgressRef }) => {
 
         revealFactorRef.current = newRevealFactor;
 
-        // === SPREAD EFFECT (EDYTUJ TUTAJ SKILLS SPREAD) ===
-        // Im bliżej kamery, tym bardziej balony się rozsuwają
-        // Większy zakres = dłuższa, bardziej widoczna animacja
-        const spreadStart = -70; // Kiedy animacja SIĘ ZACZYNA (Wcześniej)
-        const spreadEnd = -40;    // Kiedy animacja jest PEŁNA (Później)
+        // Spread the three boards as the camera approaches.
+        const spreadStart = -70;
+        const spreadEnd = -40;
         let newSpreadFactor = 0;
 
         if (distanceZ > spreadStart && distanceZ < spreadEnd) {
             newSpreadFactor = (distanceZ - spreadStart) / (spreadEnd - spreadStart);
             newSpreadFactor = Math.min(1, Math.max(0, newSpreadFactor));
-            newSpreadFactor = newSpreadFactor * newSpreadFactor; // ease in
+            newSpreadFactor = newSpreadFactor * newSpreadFactor;
         } else if (distanceZ >= spreadEnd) {
             newSpreadFactor = 1;
         }
 
         spreadFactorRef.current = newSpreadFactor;
+
+        boardRefs.current.forEach((board, index) => {
+            if (!board) return;
+            const baseX = (index - 1) * 4.25;
+            const spread = newSpreadFactor * (index - 1) * 1.15;
+            board.position.x = baseX + spread;
+            board.position.y = 2.15 + Math.sin(time * 0.55 + index * 1.4) * 0.07 + (1 - newRevealFactor) * -1.6;
+            board.rotation.z = Math.sin(time * 0.4 + index) * 0.018;
+        });
     });
 
     return (
         <group ref={groupRef} position={[0, 0, z]}>
-            {/* Title */}
             <Text
                 position={[0, 6, 0.5]}
                 fontSize={1.2}
-                color="#1a1a1a"
+                color="#632B3B"
                 anchorX="center"
                 anchorY="middle"
                 font="fonts/RubikScribble-Regular.ttf"
@@ -1428,27 +1463,76 @@ const SkillsMilestone = ({ z, scrollProgressRef }) => {
                 SKILLS
             </Text>
 
-            {/* Subtitle */}
             <Text
                 position={[0, 5.2, 0.5]}
                 fontSize={0.35}
-                color="#555555"
+                color="#805B46"
                 anchorX="center"
                 anchorY="middle"
                 font="fonts/CabinSketch-Regular.ttf"
             >
-                Technologies I love working with
+                Tools I use to build grounded, reliable AI systems
             </Text>
 
-            {/* === FLOATING BALLOONS === */}
-            {BALLOON_CONFIG.map((config, index) => (
-                <SkillBalloon
-                    key={index}
-                    config={config}
-                    revealFactorRef={revealFactorRef}
-                    spreadFactorRef={spreadFactorRef}
-                    timeRef={timeRef}
-                />
+            {SKILL_GROUPS.map((group, index) => (
+                <group
+                    key={group.title}
+                    ref={(element) => { boardRefs.current[index] = element; }}
+                    position={[(index - 1) * 4.25, 2.15, 0]}
+                >
+                    {/* coloured paper edge */}
+                    <mesh position={[0, 0, -0.02]}>
+                        <planeGeometry args={[3.9, 3.35]} />
+                        <meshBasicMaterial color={group.color} />
+                    </mesh>
+                    {/* cream paper body */}
+                    <mesh position={[0, 0, 0]}>
+                        <planeGeometry args={[3.72, 3.17]} />
+                        <meshBasicMaterial color="#F3EBDD" />
+                    </mesh>
+                    {/* coloured header band */}
+                    <mesh position={[0, 1.28, 0.01]}>
+                        <planeGeometry args={[3.72, 0.59]} />
+                        <meshBasicMaterial color={group.band} />
+                    </mesh>
+                    <Text
+                        position={[0, 1.28, 0.02]}
+                        fontSize={0.23}
+                        color="#FFF9EE"
+                        anchorX="center"
+                        anchorY="middle"
+                        font="fonts/CabinSketch-Bold.ttf"
+                    >
+                        {group.title}
+                    </Text>
+                    <Text
+                        position={[0, 0.78, 0.02]}
+                        fontSize={0.13}
+                        color={group.color}
+                        anchorX="center"
+                        anchorY="middle"
+                        font="fonts/CabinSketch-Bold.ttf"
+                    >
+                        {group.subtitle}
+                    </Text>
+                    <mesh position={[0, 0.48, 0.015]}>
+                        <planeGeometry args={[2.7, 0.012]} />
+                        <meshBasicMaterial color={group.band} transparent opacity={0.8} />
+                    </mesh>
+                    <Text
+                        position={[0, 0.02, 0.02]}
+                        fontSize={0.16}
+                        color="#3B2B25"
+                        anchorX="center"
+                        anchorY="top"
+                        maxWidth={2.9}
+                        lineHeight={1.55}
+                        textAlign="center"
+                        font="fonts/CabinSketch-Bold.ttf"
+                    >
+                        {group.items.map((item) => `• ${item}`).join('\n')}
+                    </Text>
+                </group>
             ))}
         </group>
     );
