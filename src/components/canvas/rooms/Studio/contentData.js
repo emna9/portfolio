@@ -47,7 +47,7 @@ const RAW_CONTENT_DATA = [
     {
         id: 'studio-dar-blockchain',
         platform: 'blog',
-        title: 'Dar Blockchain — Backend & AI Optimization Intern',
+        title: 'Dar Blockchain, Backend & AI Optimization Intern',
         description: 'Scraped, structured and prepared data on 800+ hackathons to feed AI analysis workflows. Tested and validated AI workflows and REST APIs on real data, evaluated 8 AI analysis layers on 5 real submissions, and benchmarked LLM models by output quality, latency, cost and reliability.',
         thumbnail: null,
         url: 'https://www.linkedin.com/in/emna-smaali-8855a7258',
@@ -57,7 +57,7 @@ const RAW_CONTENT_DATA = [
     {
         id: 'studio-smu',
         platform: 'linkedin',
-        title: 'South Mediterranean University — Communication & Business Assistant',
+        title: 'South Mediterranean University, Communication & Business Assistant',
         description: 'Designed a Power BI dashboard comparing 4 private universities using 2 datasets and 4 Instagram KPIs. Analyzed data, identified relevant practices, and formulated data-driven recommendations for communication and recruitment strategies.',
         thumbnail: null,
         url: 'https://www.linkedin.com/in/emna-smaali-8855a7258',
@@ -67,7 +67,7 @@ const RAW_CONTENT_DATA = [
     {
         id: 'studio-comar',
         platform: 'youtube',
-        title: 'COMAR Assurances — AI Development Intern',
+        title: 'COMAR Assurances, AI Development Intern',
         description: 'Designed and prototyped an AI insurance assistant using the Mistral API, LLMs, NLP and RAG across 7 insurance product categories. Built a Python data pipeline producing 249 content chunks, then implemented hybrid retrieval with FAISS, BM25 and metadata filtering.',
         thumbnail: null,
         url: 'https://www.linkedin.com/in/emna-smaali-8855a7258',
@@ -77,7 +77,7 @@ const RAW_CONTENT_DATA = [
     {
         id: 'studio-forvia',
         platform: 'codrops',
-        title: 'Forvia Informatique Tunisie — API Security & SAP Integration Intern',
+        title: 'Forvia Informatique Tunisie, API Security & SAP Integration Intern',
         description: 'Configured a Layer7 API gateway to secure and standardize data exchanges through 5+ policies: authentication, OAuth2, SSL/TLS, rate limiting and routing. Tested and validated APIs and integration workflows with Postman, checking reliability and identifying anomalies.',
         thumbnail: null,
         url: 'https://www.linkedin.com/in/emna-smaali-8855a7258',
@@ -87,7 +87,7 @@ const RAW_CONTENT_DATA = [
     {
         id: 'studio-dracode',
         platform: 'blog',
-        title: 'Dracode — Full Stack Development Intern',
+        title: 'Dracode, Full Stack Development Intern',
         description: 'Analyzed requirements and designed the software architecture, use cases, data models and sequence diagrams. Developed a web application with Vue.js, Nuxt.js, Node.js, TypeScript and PostgreSQL, including REST APIs, authentication and 10+ administrative interfaces.',
         thumbnail: null,
         url: 'https://www.linkedin.com/in/emna-smaali-8855a7258',
@@ -99,7 +99,7 @@ const RAW_CONTENT_DATA = [
     {
         id: 'studio-smart-matching',
         platform: 'blog',
-        title: 'Smart Matching Platform — Gemini & CatBoost Ranking',
+        title: 'Smart Matching Platform, Gemini & CatBoost Ranking',
         description: 'A Top 3 ranking engine built with Gemini and CatBoost that extracts 6+ structured attributes to automate matching. The platform has 10+ features and 3 roles, delivered with a team of 5 using Agile and Scrum. 1st Place at the MedTech–SMU Senior Student Project Competition 2026.',
         thumbnail: null,
         url: 'https://github.com/emna9',
@@ -109,7 +109,7 @@ const RAW_CONTENT_DATA = [
     {
         id: 'studio-ai-ecommerce',
         platform: 'blog',
-        title: 'AI-Powered Ecommerce — LangGraph Product Assistant',
+        title: 'AI-Powered Ecommerce, LangGraph Product Assistant',
         description: 'A full-stack ecommerce platform with multi-role management, REST APIs and JWT authentication. Designed an LLM-powered assistant for product recommendations using LangGraph agents and multi-step workflows, with data pipelines for document parsing and unstructured data extraction.',
         thumbnail: null,
         url: 'https://github.com/emna9',
@@ -119,7 +119,7 @@ const RAW_CONTENT_DATA = [
     {
         id: 'studio-mental-health',
         platform: 'blog',
-        title: 'Mental Health Risk Prediction — End-to-End ML Pipeline',
+        title: 'Mental Health Risk Prediction, End-to-End ML Pipeline',
         description: 'A complete machine learning pipeline covering data preparation, exploratory analysis, feature engineering and evaluation of 4 models using Accuracy, Precision, Recall and F1-score. Compared model performance, adjusted the decision threshold and built an interactive dashboard for interpretation.',
         thumbnail: null,
         url: 'https://github.com/emna9',

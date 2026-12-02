@@ -200,7 +200,7 @@ function DeferredTextureWarmer({ isLoaded }) {
         return;
       }
 
-      queue.splice(0, 6).forEach(preloadTexture);
+      queue.splice(0, 10).forEach(preloadTexture);
       if (queue.length) schedule(250);
     };
 
@@ -208,7 +208,7 @@ function DeferredTextureWarmer({ isLoaded }) {
     IMAGE_ASSETS.forEach(preloadBrowserImage);
 
     // Let the landing settle before warming rooms.
-    schedule(2500);
+    schedule(350);
 
     return () => {
       cancelled = true;

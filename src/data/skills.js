@@ -22,6 +22,6 @@ export const skillsData = [
   {
     category: "Leadership & Languages",
     description: "Leading student initiatives and working across three languages.",
-    skills: ["Enactus SMU — Training Manager", "Securinets SMU — HR Manager", "Arabic — Native", "French — Professional", "English — Professional"]
+    skills: ["Enactus SMU, Training Manager", "Securinets SMU, HR Manager", "Arabic, Native", "French, Professional", "English, Professional"]
   }
 ];

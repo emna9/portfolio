@@ -93,6 +93,9 @@ const AvatarGuide = () => {
     const landingWavedRef = useRef(false);
     const landingWelcomeRef = useRef(false);
     const nearestRef = useRef(nearestDoor);
+    const wasTutorialOpen = useRef(false);
+    const autoHelpShown = useRef(false);
+    const inRoomRef = useRef(isInRoom);
 
     const wave = useCallback(() => {
         setWaving(true);
@@ -118,6 +121,29 @@ const AvatarGuide = () => {
         const waveLoop = setInterval(wave, 4200);
         return () => clearInterval(waveLoop);
     }, [hasEntered, wave]);
+
+    useEffect(() => {
+        inRoomRef.current = isInRoom;
+    }, [isInRoom]);
+
+    // When the first tour ends, drop the help panel once so the visitor can
+    // see the walking controls without hunting for the ? button.
+    useEffect(() => {
+        if (tutorialOpen) {
+            wasTutorialOpen.current = true;
+            return undefined;
+        }
+        if (!wasTutorialOpen.current || autoHelpShown.current) return undefined;
+        if (!hasEntered || isInRoom || isTeleporting) return undefined;
+
+        autoHelpShown.current = true;
+        const timer = setTimeout(() => {
+            if (!inRoomRef.current) {
+                window.dispatchEvent(new CustomEvent('sketch-open-help'));
+            }
+        }, 700);
+        return () => clearTimeout(timer);
+    }, [tutorialOpen, hasEntered, isInRoom, isTeleporting]);
 
     useEffect(() => {
         if (hasEntered) return undefined;
@@ -411,23 +437,6 @@ const AvatarGuide = () => {
                 </div>
             </div>
 
-            {!isInRoom && !isTeleporting && !tutorialOpen && !helpOpen && (
-                <button
-                    type="button"
-                    className="avatar-thought"
-                    onClick={() => window.dispatchEvent(new CustomEvent('open-avatar-chat'))}
-                    aria-label="Chat with Emna"
-                    aria-haspopup="dialog"
-                    title="Ask Emna"
-                >
-                    <span className="avatar-thought__dots" aria-hidden="true">
-                        <span />
-                        <span />
-                        <span />
-                    </span>
-                </button>
-            )}
-
             {bubbleVisible && (
                 <div className="avatar-speech" role="status" aria-live="polite">
                     <span className="avatar-speech__tail" aria-hidden="true" />
@@ -439,7 +448,7 @@ const AvatarGuide = () => {
                             </div>
                             <Typewriter
                                 key="landing"
-                                text="I'm Emna — a Software Engineering student building and evaluating LLM-powered applications, RAG systems and ML pipelines. I work with Python, LLM benchmarking, hybrid retrieval and REST APIs. I'm seeking a 6-month final-year internship from January 2027. Want to see the house? Click the door or press Enter."
+                                text="I'm Emna, a Software Engineering student building and evaluating LLM-powered applications, RAG systems and ML pipelines. I work with Python, LLM benchmarking, hybrid retrieval and REST APIs. I'm seeking a 6-month final-year internship from January 2027. Want to see the house? Click the door or press Enter."
                                 speed={18}
                                 className="avatar-speech__text"
                             />

@@ -215,7 +215,7 @@ const RoomInterior = memo(({ label, showRoom, onReady, isExiting }) => {
                         // === REWARDS ROOM ===
                         <group position={[0, -0.5, -corridorDepth]}>
                             <Suspense fallback={null}>
-                                <GalleryRoom showRoom={showRoom} onReady={onReady} isExiting={isExiting} projectsData={rewardCards} variant="awards" />
+                                <GalleryRoom showRoom={showRoom} onReady={onReady} isExiting={isExiting} projectsData={rewardCards} variant="rewards" />
                             </Suspense>
                         </group>
                     ) : label === 'EXTRACURRICULAR' ? (

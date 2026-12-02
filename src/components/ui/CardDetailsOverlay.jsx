@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import '../../styles/CardDetails.scss';
 
 const Ornament = () => (
@@ -9,8 +9,82 @@ const Ornament = () => (
     </svg>
 );
 
+const CardGallery = ({ images = [], title = '' }) => {
+    const [index, setIndex] = useState(0);
+    if (!images.length) return null;
+
+    const safeIndex = Math.min(index, images.length - 1);
+    const current = images[safeIndex];
+    const go = (direction) => {
+        setIndex((safeIndex + direction + images.length) % images.length);
+    };
+
+    return (
+        <div className="card-details__section card-details__section--gallery">
+            <div className="card-details__gallery-head">
+                <h3>Gallery</h3>
+                <span>{safeIndex + 1} / {images.length}</span>
+            </div>
+            <div className="card-details__gallery-frame">
+                <a
+                    href={current}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Open image ${safeIndex + 1} in a new tab`}
+                >
+                    <img
+                        src={current}
+                        alt={`${title} image ${safeIndex + 1}`}
+                        loading="lazy"
+                        decoding="async"
+                    />
+                </a>
+                {images.length > 1 && (
+                    <>
+                        <button
+                            type="button"
+                            className="card-details__gallery-nav is-prev"
+                            onClick={() => go(-1)}
+                            aria-label="Previous image"
+                        >
+                            ←
+                        </button>
+                        <button
+                            type="button"
+                            className="card-details__gallery-nav is-next"
+                            onClick={() => go(1)}
+                            aria-label="Next image"
+                        >
+                            →
+                        </button>
+                    </>
+                )}
+            </div>
+            {images.length > 1 && (
+                <div className="card-details__gallery-dots" aria-label="Gallery images">
+                    {images.map((src, i) => (
+                        <button
+                            key={`${src}-${i}`}
+                            type="button"
+                            className={i === safeIndex ? 'is-active' : ''}
+                            onClick={() => setIndex(i)}
+                            aria-label={`Show image ${i + 1}`}
+                            aria-current={i === safeIndex ? 'true' : undefined}
+                        />
+                    ))}
+                </div>
+            )}
+        </div>
+    );
+};
+
 const CardDetailsOverlay = ({ content, isOpen, isMobile, onClose }) => {
     const closeRef = useRef(null);
+    const scrollRef = useRef(null);
+
+    useEffect(() => {
+        if (scrollRef.current) scrollRef.current.scrollTop = 0;
+    }, [content.title]);
 
     useEffect(() => {
         if (!isOpen) return undefined;
@@ -87,9 +161,13 @@ const CardDetailsOverlay = ({ content, isOpen, isMobile, onClose }) => {
                         </button>
                     </header>
 
-                    <div className="card-details__scroll">
+                    <div className="card-details__scroll" ref={scrollRef}>
                         {content.description && (
                             <p className="card-details__summary">{content.description}</p>
+                        )}
+
+                        {content.gallery?.length > 0 && (
+                            <CardGallery key={content.title} images={content.gallery} title={content.title} />
                         )}
 
                         {highlights.length > 0 && (

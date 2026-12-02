@@ -11,9 +11,9 @@ import gsap from 'gsap';
  * This fixes the paint animation not working in far corridor chunks.
  * 
  * Options:
- *   dirX, dirY, dirZ  — reveal direction vector (default: -1, 0, 0.1 for Gallery left-side rooms)
- *   startDist, endDist — range mapping for the reveal progress
- *   noiseAxes          — which local axes to sample noise from: 'yz' (default), 'xz', 'xy'
+ *   dirX, dirY, dirZ , reveal direction vector (default: -1, 0, 0.1 for Gallery left-side rooms)
+ *   startDist, endDist, range mapping for the reveal progress
+ *   noiseAxes         , which local axes to sample noise from: 'yz' (default), 'xz', 'xy'
  */
 export const usePaintMaterial = (options = {}) => {
     const {
@@ -102,7 +102,7 @@ export const usePaintMaterial = (options = {}) => {
             // Odległość pixela wzdłuż wybranego kierunku (relative to room origin)
             float distFromPlane = targetDist - dot(localPos, revealDir);
             
-            // Szum — noise sampling axes configured per room
+            // Szum, noise sampling axes configured per room
             float n = paintNoise(${noiseComponent1} * 2.0) * 2.0;
             float n2 = paintNoise(${noiseComponent2} * 8.0) * 0.5;
             float combinedNoise = n + n2;

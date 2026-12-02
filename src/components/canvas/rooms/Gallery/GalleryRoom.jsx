@@ -107,7 +107,7 @@ const FALLBACK_PROJECTS = [
         front: 'textures/gallery/proj-mental-health.webp',
         painted: 'textures/gallery/proj-mental-health_painted.webp',
         url: 'https://github.com/emna9',
-        description: 'A complete machine learning pipeline — data preparation, exploratory analysis, feature engineering and evaluation of 4 models with an interactive results dashboard.',
+        description: 'A complete machine learning pipeline, data preparation, exploratory analysis, feature engineering and evaluation of 4 models with an interactive results dashboard.',
         highlights: [
             'Prepared data, ran exploratory analysis, engineered features, and evaluated 4 models using Accuracy, Precision, Recall, and F1-score.',
             'Compared model performance and adjusted the decision threshold.',
@@ -180,12 +180,12 @@ const GalleryRoom = ({ showRoom, onReady, isExiting, isWarmup, projectsData, var
                 // resetPaint() in case we re-enter
                 resetPaint();
                 // Start the paint animation with a slight delay so it happens *during* fly-in
-                animatePaint(0.05, 0.7);
+                animatePaint(0.02, 0.45);
                 
                 // Re-enable interactions once painting finishes
                 setTimeout(() => {
                     setIsTransitioning(false);
-                }, 900); // 0.05 + 0.7
+                }, 550); // 0.02 + 0.45
             }
         } else {
             // Immediately reveal for warmup or hide if not showing
@@ -194,7 +194,8 @@ const GalleryRoom = ({ showRoom, onReady, isExiting, isWarmup, projectsData, var
     }, [showRoom, isWarmup, isTeleporting]);
 
     const buildCardOverlay = (project) => {
-        const isAward = variant === 'awards';
+        const isAward = variant === 'awards' || variant === 'rewards';
+        const isReward = variant === 'rewards';
         const isExtra = variant === 'extracurricular';
         let description = project.description || '';
         if (variant === 'experience' && project.role && project.period) {
@@ -222,9 +223,12 @@ const GalleryRoom = ({ showRoom, onReady, isExiting, isWarmup, projectsData, var
             highlights: project.highlights || [],
             stack: project.stack || [],
             skills: project.skills || [],
-            certificate: isAward ? project.image : null,
-            url: project.url || (isAward ? project.image : null),
-            linkLabel: isAward ? 'Open certificate' : (isExtra ? 'View club on LinkedIn' : 'Open project')
+            gallery: project.gallery || [],
+            certificate: variant === 'awards' ? project.image : null,
+            url: project.url || (variant === 'awards' ? project.image : null),
+            linkLabel: variant === 'awards'
+                ? 'Open certificate'
+                : (isExtra ? 'View club on LinkedIn' : (isReward ? 'Open certificate' : 'Open project'))
         };
     };
 
@@ -286,7 +290,7 @@ const GalleryRoom = ({ showRoom, onReady, isExiting, isWarmup, projectsData, var
 
     // Projects, Experience and Extracurricular use the archival paper card.
     // Awards keep their original illustrated hanging card.
-    const isVintage = variant === 'gallery' || variant === 'experience' || variant === 'extracurricular';
+    const isVintage = variant === 'gallery' || variant === 'experience' || variant === 'extracurricular' || variant === 'rewards';
     const gap = isVintage ? 3.1 : 2.5;
 
     const vintageFrontTexture = useTexture('textures/gallery/card-front-vintage.webp');
@@ -373,11 +377,25 @@ const GalleryRoom = ({ showRoom, onReady, isExiting, isWarmup, projectsData, var
         if (!showRoom || isWarmup || isTransitioning) return undefined;
 
         const handleKeyDown = (event) => {
-            if (overlayContent || isTeleporting || isExiting || globalIsAnimating) return;
+            if (isTeleporting || isExiting || globalIsAnimating) return;
             if (event.altKey || event.ctrlKey || event.metaKey) return;
 
             const target = event.target;
             if (target instanceof HTMLElement && target.closest('input, textarea, select, [contenteditable="true"]')) {
+                return;
+            }
+
+            // While a dossier is open, arrows swap the open card without
+            // closing and reopening the overlay.
+            if (overlayContent) {
+                if (overlayContent.layout !== 'card_details') return;
+                if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+
+                event.preventDefault();
+                const direction = event.key === 'ArrowRight' ? 1 : -1;
+                const next = (focusedCard + direction + cardCount) % cardCount;
+                setFocusedCard(next);
+                openOverlay(buildCardOverlay(projects[next]));
                 return;
             }
 
@@ -809,7 +827,7 @@ const ProjectCard = memo(forwardRef(({ index, project, clothespinTexture, curren
     const paperAudioRef = useRef();
     const { globalVolume, isMuted } = useAudio();
 
-    const isVintageCard = variant === 'gallery' || variant === 'experience' || variant === 'extracurricular';
+    const isVintageCard = variant === 'gallery' || variant === 'experience' || variant === 'extracurricular' || variant === 'rewards';
     const cardWidth = isVintageCard ? 2.1 : 1.5;
     const cardHeight = isVintageCard ? 2.7 : 2.0;
     const paperBaseY = isVintageCard ? -1.45 : -1.1;
@@ -1478,7 +1496,9 @@ const ProjectCard = memo(forwardRef(({ index, project, clothespinTexture, curren
                         >
                             {variant === 'experience'
                                 ? 'EXPERIENCE RECORD'
-                                : (variant === 'extracurricular' ? 'EXTRACURRICULAR RECORD' : 'PROJECT DOSSIER')}
+                                : (variant === 'extracurricular'
+                                    ? 'EXTRACURRICULAR RECORD'
+                                    : (variant === 'rewards' ? 'AWARD & RECOGNITION' : 'PROJECT DOSSIER'))}
                         </Text>
 
                         <mesh position={[0, 0.52, 0]}>

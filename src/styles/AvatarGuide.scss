@@ -492,11 +492,11 @@ body.avatar-chat-open .avatar-thought {
         gap: 8px;
         margin-top: 10px;
         padding: 5px 12px 6px 6px;
-        border: 1px solid $wine;
+        border: 1px solid #B8A995;
         border-radius: 9px;
-        background: $wine;
-        color: $paper;
-        box-shadow: 0 4px 12px rgba(66, 42, 40, 0.16);
+        background: #EADDC6;
+        color: #422A28;
+        box-shadow: 0 4px 12px rgba(66, 42, 40, 0.12);
         font-family: inherit;
         font-size: 0.78rem;
         cursor: pointer;
@@ -507,10 +507,10 @@ body.avatar-chat-open .avatar-thought {
         }
 
         .avatar-key {
-            background: #F0C9C4;
-            border-color: $wine;
+            background: #F3EBDD;
+            border-color: #805B46;
             color: $ink;
-            box-shadow: 0 1.5px 0 $wine;
+            box-shadow: 0 1.5px 0 #805B46;
         }
 
         &:hover {

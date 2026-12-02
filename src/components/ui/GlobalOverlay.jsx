@@ -373,7 +373,7 @@ const ContentCard = ({ content, isOpen, onClose, isMobile }) => {
                     left: 0,
                     width: '100%',
                     height: '100%',
-                    // Plain dim backdrop — no blur, no spotlight circle.
+                    // Plain dim backdrop, no blur, no spotlight circle.
                     backgroundColor: isCardDetails ? 'rgba(46, 33, 31, 0.38)' : 'rgba(0,0,0,0.5)',
                     backdropFilter: isCardDetails ? 'none' : 'blur(8px)',
                     WebkitBackdropFilter: isCardDetails ? 'none' : 'blur(8px)',
@@ -643,7 +643,7 @@ const ContentCard = ({ content, isOpen, onClose, isMobile }) => {
                             flexDirection: isMobile ? 'column' : 'row',
                             gap: isMobile ? '1.2rem' : '1.75rem',
                         }}>
-                            {/* LEFT — original card style (colored icons + summary) */}
+                            {/* LEFT, original card style (colored icons + summary) */}
                             <div style={{
                                 flex: isMobile ? 'none' : '0 0 34%',
                                 display: 'flex',
@@ -684,7 +684,7 @@ const ContentCard = ({ content, isOpen, onClose, isMobile }) => {
                                 )}
                             </div>
 
-                            {/* RIGHT — detailed scrollable content */}
+                            {/* RIGHT, detailed scrollable content */}
                             <div style={{ flex: 1, minWidth: 0, position: 'relative' }}>
                                 <div
                                     ref={scrollContainerRef}

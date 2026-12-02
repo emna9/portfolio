@@ -41,6 +41,13 @@ const TopNav = () => {
         return () => clearTimeout(timer);
     }, [hasEntered, closeTutorial, teleportTo]);
 
+    // The intro can ask the help panel to drop down once it finishes.
+    useEffect(() => {
+        const openHelp = () => setIsHelpOpen(true);
+        window.addEventListener('sketch-open-help', openHelp);
+        return () => window.removeEventListener('sketch-open-help', openHelp);
+    }, []);
+
     // Keep the app-bar speaker icon in sync with the Help panel toggle.
     useEffect(() => {
         const onSfxChange = (event) => setSfxOn(Boolean(event.detail));

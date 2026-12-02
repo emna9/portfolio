@@ -671,7 +671,7 @@ const MonitorBlock = memo(({ item, meshRef, isSelected, onMonitorClick, disabled
     const phoneSidePainted = useLoader(TextureLoader, isTouch ? dummyTex : 'textures/studio/phone_side_painted.webp');
 
     // Build texture config for current device type
-    // Each entry: { sketch, painted } — if painted is null, that face won't have reveal
+    // Each entry: { sketch, painted }, if painted is null, that face won't have reveal
     const faceConfig = useMemo(() => {
         if (isBlogMonitor) {
             return [
@@ -824,7 +824,7 @@ const MonitorBlock = memo(({ item, meshRef, isSelected, onMonitorClick, disabled
                 onMonitorClick(item);
             }}
         >
-            {/* PAINTED BOX (behind) — initially visible to force shader compilation during loading phase */}
+            {/* PAINTED BOX (behind), initially visible to force shader compilation during loading phase */}
             <mesh ref={paintedBoxRef} visible={true} frustumCulled={false}>
                 <boxGeometry args={[item.width, item.height, item.depth]} />
                 {paintedMaterials.map((mat, i) => (
@@ -832,7 +832,7 @@ const MonitorBlock = memo(({ item, meshRef, isSelected, onMonitorClick, disabled
                 ))}
             </mesh>
 
-            {/* SKETCH BOX (front) — revealMaterial faces get discarded on hover */}
+            {/* SKETCH BOX (front), revealMaterial faces get discarded on hover */}
             <mesh frustumCulled={false}>
                 <boxGeometry args={[item.width, item.height, item.depth]} />
                 {faceConfig.map((face, i) => {

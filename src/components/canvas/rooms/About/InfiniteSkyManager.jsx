@@ -241,12 +241,6 @@ const InfiniteSkyManager = ({ scrollProgressRef }) => {
                         scrollProgressRef={scrollProgressRef}
                     />
 
-                    {/* === SKILLS MILESTONE === */}
-
-                    <SkillsMilestone
-                        z={-(cycleIndex * STORY_CYCLE_LENGTH + 135)}
-                        scrollProgressRef={scrollProgressRef}
-                    />
                 </group>
             ))}
         </group>
@@ -400,7 +394,7 @@ const IntroMilestone = ({ z, scrollProgressRef }) => {
 };
 
 /**
- * CV DATA — AWARDS
+ * CV DATA, AWARDS
  */
 const AWARDS_DATA = {
     featured: {
@@ -408,9 +402,9 @@ const AWARDS_DATA = {
         layout: 'certificate_grid',
         title: 'Leadership & Languages',
         items: [
-            { label: 'Enactus SMU — Training Manager', date: 'Leadership', image: 'textures/about/button.webp', url: '#' },
-            { label: 'Securinets SMU — Human Resources Manager', date: 'Leadership', image: 'textures/about/button.webp', url: '#' },
-            { label: 'Arabic — Native · French & English — Professional', date: 'Languages', image: 'textures/about/button.webp', url: '#' },
+            { label: 'Enactus SMU, Training Manager', date: 'Leadership', image: 'textures/about/button.webp', url: '#' },
+            { label: 'Securinets SMU, Human Resources Manager', date: 'Leadership', image: 'textures/about/button.webp', url: '#' },
+            { label: 'Arabic, Native · French & English, Professional', date: 'Languages', image: 'textures/about/button.webp', url: '#' },
         ],
         platformConfig: {
             label: 'LEADERSHIP',
@@ -421,7 +415,7 @@ const AWARDS_DATA = {
     sotd: {
         id: 'award-sotd',
         layout: 'certificate_grid',
-        title: '3rd Place — Cr4ck0ut Cybersecurity Hackathon',
+        title: '3rd Place, Cr4ck0ut Cybersecurity Hackathon',
         items: [
             { label: 'Cr4ck0ut Cybersecurity Hackathon', date: '2024 · Securinets SMU × No Breach', image: 'textures/about/button.webp', url: '#' }
         ],
@@ -434,9 +428,9 @@ const AWARDS_DATA = {
     sotm: {
         id: 'award-sotm',
         layout: 'certificate_grid',
-        title: '4th Place — She Helps Hackathon',
+        title: '4th Place, She Helps Hackathon',
         items: [
-            { label: 'She Helps Hackathon — Software in Healthcare', date: '2023 · Teriak Kilani Group Labs', image: 'textures/about/button.webp', url: '#' }
+            { label: 'She Helps Hackathon, Software in Healthcare', date: '2023 · Teriak Kilani Group Labs', image: 'textures/about/button.webp', url: '#' }
         ],
         platformConfig: {
             label: 'RECOGNITION',
@@ -447,7 +441,7 @@ const AWARDS_DATA = {
     other: {
         id: 'award-other',
         layout: 'certificate_grid',
-        title: '1st Place — Senior Student Project Competition',
+        title: '1st Place, Senior Student Project Competition',
         items: [
             { label: 'Smart Matching Platform', date: '2026 · MedTech–SMU', image: 'textures/about/button.webp', url: '#' }
         ],
@@ -1217,7 +1211,7 @@ const SkillBalloon = ({ config, revealFactorRef, spreadFactorRef, timeRef }) => 
         }
     });
 
-    // Floating animation with unique phase — now computed inside useFrame
+    // Floating animation with unique phase, now computed inside useFrame
     // Moved from render body to avoid re-renders
 
     // Bazowa pozycja X (skalowana na mobile)

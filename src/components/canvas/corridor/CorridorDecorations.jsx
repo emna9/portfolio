@@ -39,9 +39,9 @@ const getLampGlowTexture = () => {
     canvas.height = size;
     const ctx = canvas.getContext('2d');
     const gradient = ctx.createRadialGradient(size / 2, size / 2, 2, size / 2, size / 2, size / 2);
-    gradient.addColorStop(0, 'rgba(255, 232, 174, 0.92)');
-    gradient.addColorStop(0.45, 'rgba(255, 191, 112, 0.42)');
-    gradient.addColorStop(1, 'rgba(255, 176, 84, 0)');
+    gradient.addColorStop(0, 'rgba(255, 247, 222, 0.92)');
+    gradient.addColorStop(0.45, 'rgba(255, 230, 186, 0.38)');
+    gradient.addColorStop(1, 'rgba(255, 230, 186, 0)');
     ctx.fillStyle = gradient;
     ctx.fillRect(0, 0, size, size);
     lampGlowTexture = new THREE.CanvasTexture(canvas);
@@ -473,13 +473,13 @@ const CorridorDecorations = ({ segmentLength, zOffset, corridorWidth = 4, corrid
                     {/* Warm ivory shade */}
                     <mesh position={[0, -0.63, 0]}>
                         <coneGeometry args={[0.26, 0.22, 28, 1, true]} />
-                        <meshBasicMaterial color="#FFE2B0" side={THREE.DoubleSide} />
+                        <meshBasicMaterial color="#FFF0D4" side={THREE.DoubleSide} />
                     </mesh>
 
                     {/* Warm yellow-orange bulb glow under the shade */}
                     <mesh position={[0, -0.735, 0]} rotation={[Math.PI / 2, 0, 0]}>
                         <circleGeometry args={[0.17, 24]} />
-                        <meshBasicMaterial color="#FFD27A" toneMapped={false} side={THREE.DoubleSide} />
+                        <meshBasicMaterial color="#FFF1D0" toneMapped={false} side={THREE.DoubleSide} />
                     </mesh>
 
                     {/* Soft halo cast downward */}
@@ -487,9 +487,9 @@ const CorridorDecorations = ({ segmentLength, zOffset, corridorWidth = 4, corrid
                         <planeGeometry args={[1.7, 1.7]} />
                         <meshBasicMaterial
                             map={getLampGlowTexture()}
-                            color="#FFC078"
+                            color="#FFE4BF"
                             transparent
-                            opacity={0.36}
+                            opacity={0.28}
                             depthWrite={false}
                             blending={THREE.AdditiveBlending}
                             side={THREE.DoubleSide}
@@ -501,9 +501,9 @@ const CorridorDecorations = ({ segmentLength, zOffset, corridorWidth = 4, corrid
                         <planeGeometry args={[1.9, 1.9]} />
                         <meshBasicMaterial
                             map={getLampGlowTexture()}
-                            color="#FFC078"
+                            color="#FFE4BF"
                             transparent
-                            opacity={0.22}
+                            opacity={0.16}
                             depthWrite={false}
                             blending={THREE.AdditiveBlending}
                             side={THREE.DoubleSide}
@@ -592,7 +592,7 @@ const CorridorDecorations = ({ segmentLength, zOffset, corridorWidth = 4, corrid
                 <meshBasicMaterial color="#d9b28c" attach="material-5" map={cabinetRestTexture} />
             </mesh>
 
-            {/* === POTTED PLANTS (3) — sage green === */}
+            {/* === POTTED PLANTS (3), sage green === */}
             {[].map((plant, i) => {
                 const isLeft = plant.side === 'left';
                 return (
@@ -628,7 +628,7 @@ const CorridorDecorations = ({ segmentLength, zOffset, corridorWidth = 4, corrid
                         </mesh>
                         <mesh position={[0, 0, -0.004]}>
                             <planeGeometry args={[1.4, 1.4]} />
-                            <meshBasicMaterial color="#4a2c22" transparent opacity={0.22} depthWrite={false} side={THREE.DoubleSide} />
+                            <meshBasicMaterial color="#4a2c22" transparent opacity={0.16} depthWrite={false} side={THREE.DoubleSide} />
                         </mesh>
                         <mesh position={[0, 0, -0.006]}>
                             <planeGeometry args={[1.4, 1.4]} />

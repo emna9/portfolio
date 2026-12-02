@@ -170,7 +170,7 @@ export default function About() {
                 fontWeight: 300
               }}
             >
-              I am Emna Smaali, a Software Engineering student at MedTech – South Mediterranean University in Tunis, Tunisia. I build and evaluate LLM-powered applications, RAG systems, and Machine Learning pipelines—turning real-world needs into practical technical systems.
+              I am Emna Smaali, a Software Engineering student at MedTech – South Mediterranean University in Tunis, Tunisia. I build and evaluate LLM-powered applications, RAG systems, and Machine Learning pipelines,turning real-world needs into practical technical systems.
             </p>
             <p
               style={{
@@ -181,7 +181,7 @@ export default function About() {
                 fontWeight: 300
               }}
             >
-              My work spans Python, hybrid retrieval, data preparation, and REST APIs, with a full stack foundation in TypeScript, React, Vue, Node.js, and PostgreSQL. I care about reliable, grounded AI solutions—where evaluation, real data, and clear requirements matter as much as the model itself.
+              My work spans Python, hybrid retrieval, data preparation, and REST APIs, with a full stack foundation in TypeScript, React, Vue, Node.js, and PostgreSQL. I care about reliable, grounded AI solutions,where evaluation, real data, and clear requirements matter as much as the model itself.
             </p>
             <p
               style={{

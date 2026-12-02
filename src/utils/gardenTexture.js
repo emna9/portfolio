@@ -109,6 +109,149 @@ export const getGardenTexture = () => {
     return gardenTexture;
 };
 
+
+
+let houseInteriorTexture = null;
+
+/**
+ * The house chambers seen through the entrance window.
+ * Warm cream walls, wood floor, burgundy runner and softly lit doorways.
+ */
+export const getHouseInteriorTexture = () => {
+    if (houseInteriorTexture || typeof document === 'undefined') return houseInteriorTexture;
+
+    const size = 512;
+    const canvas = document.createElement('canvas');
+    canvas.width = size;
+    canvas.height = size;
+    const ctx = canvas.getContext('2d');
+
+    // Warm interior wash
+    const room = ctx.createLinearGradient(0, 0, 0, size);
+    room.addColorStop(0, '#fbf3e4');
+    room.addColorStop(0.62, '#f0e2cc');
+    room.addColorStop(1, '#d9bfa1');
+    ctx.fillStyle = room;
+    ctx.fillRect(0, 0, size, size);
+
+    // Ceiling and warm pendant glow
+    ctx.fillStyle = '#f7eddc';
+    ctx.fillRect(0, 0, size, 110);
+    const lamp = ctx.createRadialGradient(size / 2, 92, 4, size / 2, 92, 160);
+    lamp.addColorStop(0, 'rgba(255, 242, 205, 0.98)');
+    lamp.addColorStop(0.35, 'rgba(255, 216, 150, 0.52)');
+    lamp.addColorStop(1, 'rgba(255, 205, 130, 0)');
+    ctx.fillStyle = lamp;
+    ctx.fillRect(0, 0, size, 300);
+    ctx.fillStyle = '#422a28';
+    ctx.fillRect(size / 2 - 2, 58, 4, 26);
+    ctx.fillStyle = '#f3ebdd';
+    ctx.beginPath();
+    ctx.moveTo(size / 2 - 26, 84);
+    ctx.lineTo(size / 2 + 26, 84);
+    ctx.lineTo(size / 2 + 15, 106);
+    ctx.lineTo(size / 2 - 15, 106);
+    ctx.closePath();
+    ctx.fill();
+
+    // Wood floor with a central runner
+    const floor = ctx.createLinearGradient(0, 330, 0, size);
+    floor.addColorStop(0, '#c79a6f');
+    floor.addColorStop(1, '#8a5a3e');
+    ctx.fillStyle = floor;
+    ctx.beginPath();
+    ctx.moveTo(0, 340);
+    ctx.lineTo(size, 340);
+    ctx.lineTo(size, size);
+    ctx.lineTo(0, size);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.strokeStyle = 'rgba(74, 44, 30, 0.35)';
+    ctx.lineWidth = 2;
+    for (let i = 0; i < 12; i += 1) {
+        const y = 350 + i * 15;
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(size, y);
+        ctx.stroke();
+    }
+
+    // Burgundy runner
+    ctx.fillStyle = '#632b3b';
+    ctx.beginPath();
+    ctx.moveTo(size / 2 - 18, 330);
+    ctx.lineTo(size / 2 + 18, 330);
+    ctx.lineTo(size / 2 + 112, size);
+    ctx.lineTo(size / 2 - 112, size);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(243, 235, 221, 0.55)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(size / 2 - 7, 334);
+    ctx.lineTo(size / 2 - 88, size);
+    ctx.moveTo(size / 2 + 7, 334);
+    ctx.lineTo(size / 2 + 88, size);
+    ctx.stroke();
+
+    // Side wall panels and gently lit doors
+    const drawDoor = (x, w, h, y) => {
+        ctx.fillStyle = '#422a28';
+        ctx.fillRect(x, y, w, h);
+        ctx.fillStyle = '#6b4333';
+        ctx.fillRect(x + 6, y + 6, w - 12, h - 12);
+        ctx.fillStyle = '#f3ebdd';
+        ctx.fillRect(x + 14, y + 18, w - 28, h * 0.42);
+        ctx.fillRect(x + 14, y + h * 0.55, w - 28, h * 0.32);
+        const glow = ctx.createRadialGradient(x + w / 2, y + h / 2, 2, x + w / 2, y + h / 2, w * 1.4);
+        glow.addColorStop(0, 'rgba(255, 225, 170, 0.42)');
+        glow.addColorStop(1, 'rgba(255, 225, 170, 0)');
+        ctx.fillStyle = glow;
+        ctx.fillRect(x - 30, y - 30, w + 60, h + 60);
+    };
+
+    drawDoor(38, 108, 250, 120);
+    drawDoor(size - 146, 108, 250, 120);
+
+    // Far chamber doorway
+    ctx.fillStyle = '#422a28';
+    ctx.fillRect(size / 2 - 44, 152, 88, 188);
+    ctx.fillStyle = '#f7ecd8';
+    ctx.fillRect(size / 2 - 34, 162, 68, 168);
+    const farGlow = ctx.createRadialGradient(size / 2, 250, 4, size / 2, 250, 110);
+    farGlow.addColorStop(0, 'rgba(255, 228, 174, 0.72)');
+    farGlow.addColorStop(1, 'rgba(255, 228, 174, 0)');
+    ctx.fillStyle = farGlow;
+    ctx.fillRect(size / 2 - 120, 130, 240, 240);
+
+    // Wall sconces
+    [86, size - 86].forEach((x) => {
+        ctx.fillStyle = '#3e2a24';
+        ctx.fillRect(x - 3, 180, 6, 28);
+        ctx.fillStyle = '#ffe9bb';
+        ctx.beginPath();
+        ctx.ellipse(x, 176, 11, 16, 0, 0, Math.PI * 2);
+        ctx.fill();
+        const halo = ctx.createRadialGradient(x, 174, 2, x, 174, 60);
+        halo.addColorStop(0, 'rgba(255, 236, 190, 0.55)');
+        halo.addColorStop(1, 'rgba(255, 236, 190, 0)');
+        ctx.fillStyle = halo;
+        ctx.fillRect(x - 60, 114, 120, 120);
+    });
+
+    // Soft vignette
+    const vignette = ctx.createRadialGradient(size / 2, size / 2, size * 0.2, size / 2, size / 2, size * 0.75);
+    vignette.addColorStop(0, 'rgba(66, 42, 40, 0)');
+    vignette.addColorStop(1, 'rgba(66, 42, 40, 0.22)');
+    ctx.fillStyle = vignette;
+    ctx.fillRect(0, 0, size, size);
+
+    houseInteriorTexture = new THREE.CanvasTexture(canvas);
+    houseInteriorTexture.colorSpace = THREE.SRGBColorSpace;
+    return houseInteriorTexture;
+};
+
 let sunGlowTexture = null;
 
 export const getSunGlowTexture = () => {

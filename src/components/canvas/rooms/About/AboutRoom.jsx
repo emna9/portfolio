@@ -28,7 +28,6 @@ const STORY_MILESTONES = [
     { id: 'intro', position: [0, 0, -15], type: 'intro', title: 'EMNA', subtitle: '< software engineering student • applied ai & genai • tunis />' },
     { id: 'focus', position: [0, 0, -55], type: 'awards', title: 'ACHIEVEMENTS', subtitle: 'Hackathons • Awards • Recognitions' },
     { id: 'journey', position: [0, 0, -95], type: 'journey', title: 'JOURNEY', subtitle: 'Education, internships & the path into applied AI' },
-    { id: 'skills', position: [0, 0, -135], type: 'skills', title: 'SKILLS', subtitle: 'Python • RAG • LangChain • React • TypeScript • Node.js' },
 ];
 
 const AboutRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {

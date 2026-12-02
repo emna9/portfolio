@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { useScene } from '../context/SceneContext';
 
 /**
- * useDocumentMeta — Dynamic Meta Tags & Virtual Routing (History API)
+ * useDocumentMeta, Dynamic Meta Tags & Virtual Routing (History API)
  */
 
 const BASE = import.meta.env.BASE_URL || '/';
@@ -11,37 +11,37 @@ const withBase = (path) => `${BASE.replace(/\/$/, '')}${path}`;
 const ROOM_META = {
     null: {
         path: '/',
-        title: 'Emna Smaali — Software Engineering Student | Applied AI & GenAI',
+        title: 'Emna Smaali, Software Engineering Student | Applied AI & GenAI',
         description: 'Portfolio of Emna Smaali, a Software Engineering student at MedTech–SMU focused on applied AI, LLMs, RAG systems, and full stack development.',
     },
     about: {
         path: '/about',
-        title: 'About — Emna Smaali',
-        description: 'Learn about Emna Smaali — Software Engineering student, Applied AI & GenAI, based in Tunis, Tunisia.',
+        title: 'About, Emna Smaali',
+        description: 'Learn about Emna Smaali, Software Engineering student, Applied AI & GenAI, based in Tunis, Tunisia.',
     },
     gallery: {
         path: '/gallery',
-        title: 'Projects — Emna Smaali',
+        title: 'Projects, Emna Smaali',
         description: 'Selected projects by Emna Smaali: Smart Matching Platform, AI-Powered Ecommerce, and Mental Health Risk Prediction.',
     },
     experience: {
         path: '/experience',
-        title: 'Experience — Emna Smaali',
+        title: 'Experience, Emna Smaali',
         description: 'Professional experience: Dar Blockchain, South Mediterranean University, COMAR Assurances, Forvia Informatique and Dracode.',
     },
     rewards: {
         path: '/rewards',
-        title: 'Rewards — Emna Smaali',
+        title: 'Rewards, Emna Smaali',
         description: 'Awards and recognition: 1st Place Senior Project Competition, 3rd Place Cr4ck0ut Hackathon and 4th Place She Helps Hackathon.',
     },
     extracurricular: {
         path: '/extracurricular',
-        title: 'Extracurricular — Emna Smaali',
+        title: 'Extracurricular, Emna Smaali',
         description: 'Leadership roles at Enactus SMU and Securinets SMU.',
     },
     contact: {
         path: '/contact',
-        title: 'Contact — Emna Smaali',
+        title: 'Contact, Emna Smaali',
         description: 'Get in touch with Emna Smaali for software engineering internships and applied AI projects.',
     },
 };

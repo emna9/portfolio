@@ -163,7 +163,7 @@ export default function Hero({ isLoaded }) {
                 fontWeight: 300
               }}
             >
-              I work across applied AI, RAG and data pipelines, turning real-world needs into practical technical systems — with a full stack foundation in React, Node.js and modern web technologies.
+              I work across applied AI, RAG and data pipelines, turning real-world needs into practical technical systems, with a full stack foundation in React, Node.js and modern web technologies.
             </p>
 
             {/* Action CTAs */}

@@ -9,7 +9,7 @@ import { useAchievements } from '../../../context/AchievementsContext';
 import { isTouchDevice } from '../../../utils/deviceDetect';
 import { playDoorOpen } from '../../../utils/sfx';
 import { setEntranceOpening, consumeEnterHouseRequest } from '../../../utils/controls';
-import { getGardenTexture, getSunGlowTexture } from '../../../utils/gardenTexture';
+import { getHouseInteriorTexture, getSunGlowTexture } from '../../../utils/gardenTexture';
 
 
 
@@ -976,7 +976,7 @@ const EntranceDoors = ({
                 {/* Garden seen through the glass */}
                 <mesh position={[0, 0, 0.16]}>
                     <planeGeometry args={[1.45, 1.45]} />
-                    <meshBasicMaterial map={getGardenTexture()} />
+                    <meshBasicMaterial map={getHouseInteriorTexture()} />
                 </mesh>
                 {/* Strong warm sunlight through the window */}
                 <mesh position={[0, 0, 0.17]}>

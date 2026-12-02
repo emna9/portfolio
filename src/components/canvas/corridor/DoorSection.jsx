@@ -416,11 +416,11 @@ const DoorSection = ({
         const lightLevel = Math.max(glowStrength.current, cinematic);
 
         if (glowRef.current) {
-            glowRef.current.material.opacity = lightLevel * 0.45;
+            glowRef.current.material.opacity = lightLevel * 0.6;
             glowRef.current.visible = lightLevel > 0.02;
         }
         if (innerGlowRef.current) {
-            innerGlowRef.current.material.opacity = lightLevel * 0.14;
+            innerGlowRef.current.material.opacity = lightLevel * 0.2;
             innerGlowRef.current.visible = lightLevel > 0.02;
         }
 
@@ -744,6 +744,19 @@ const DoorSection = ({
         // Use the current context state to decide if we should do a fast open
         openDoor(isFastTeleport);
     }, [openDoor, isFastTeleport, setIsRoomLoading]);
+
+    // Speed: never leave the visitor staring at a "Preparing..." paper while a
+    // room compiles or streams. Once the room group is mounted, give it a tiny
+    // head start and then open the door even if onReady has not fired yet.
+    useEffect(() => {
+        if (!shouldRenderRoom || roomReadyRef.current) return undefined;
+
+        const timer = setTimeout(() => {
+            if (!roomReadyRef.current) handleRoomReady();
+        }, 220);
+
+        return () => clearTimeout(timer);
+    }, [shouldRenderRoom, handleRoomReady]);
 
     // Exit room function - TRUE REVERSE animation (like rewinding video)
     const exitRoom = useCallback(() => {
@@ -1208,7 +1221,7 @@ const DoorSection = ({
                     <planeGeometry args={[2.7, 3.3]} />
                     <meshBasicMaterial
                         map={glowTexture}
-                        color="#F3EBDD"
+                        color="#FFE8C9"
                         transparent
                         opacity={0}
                         depthWrite={false}

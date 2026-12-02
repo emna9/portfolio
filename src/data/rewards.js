@@ -1,3 +1,7 @@
+import firstPlacePhoto from '../1st.jpg';
+import cybersecPhoto from '../cybersec.jpg';
+import sheHelpsPhoto from '../shehelpswie.jpg';
+
 export const rewardCards = [
   {
     id: 'first-place',
@@ -9,9 +13,10 @@ export const rewardCards = [
     url: null,
     image: 'images/1st.jpg',
     image2: 'images/1st2.jpg',
-    description: 'Awarded 1st place for the Smart Matching Platform, a Top 3 ranking engine built with Gemini and CatBoost.',
+    gallery: [firstPlacePhoto, 'images/1st.jpg', 'images/1st2.jpg'],
+    description: '1st place at the MedTech Senior Student Project Competition for the Smart Matching Platform, an AI-powered Top 3 ranking engine built with Gemini and CatBoost.',
     highlights: [
-      'Awarded for the Smart Matching Platform.',
+      'Awarded 1st place for the Smart Matching Platform.',
       'Top 3 ranking engine built with Gemini and CatBoost.',
       'Delivered with a team of 5 using Agile and Scrum.'
     ],
@@ -28,13 +33,15 @@ export const rewardCards = [
     painted: 'textures/gallery/award-third_painted.webp',
     url: null,
     image: 'images/crackout-cert.webp',
-    description: 'Placed 3rd in the Cr4ck0ut Cybersecurity Hackathon organized by Securinets SMU in collaboration with No Breach.',
+    gallery: [cybersecPhoto, 'images/crackout-cert.webp'],
+    description: '3rd place at the Cr4ckout Cybersecurity Hackathon by Securinets SMU and No Breach. The challenge was split into levels and used cybersecurity tools, including encryption and decryption with Kali Linux, to uncover the secret code.',
     highlights: [
-      '3rd place in the Cr4ck0ut Cybersecurity Hackathon.',
-      'Organized by Securinets SMU in collaboration with No Breach.'
+      '3rd place at the Cr4ckout Cybersecurity Hackathon.',
+      'Challenge split into levels with a hidden secret code.',
+      'Used encryption, decryption and Kali Linux tools to solve it.'
     ],
-    stack: ['Cybersecurity', 'Hackathon'],
-    skills: ['Problem Solving', 'Teamwork'],
+    stack: ['Cybersecurity', 'Kali Linux', 'Encryption', 'Decryption'],
+    skills: ['Problem Solving', 'Teamwork', 'Security Tooling'],
     techStack: []
   },
   {
@@ -46,14 +53,15 @@ export const rewardCards = [
     painted: 'textures/gallery/award-fourth_painted.webp',
     url: null,
     image: 'images/wieshehelpscertif.png',
-    description: 'Placed 4th in the She Helps Hackathon for software in healthcare, in collaboration with Teriak Kilani Group Labs.',
+    gallery: [sheHelpsPhoto, 'images/wieshehelpscertif.png'],
+    description: '4th place at the She Helps Hackathon for a healthcare and software solution that helps people with asthma, in collaboration with Lab Teriak.',
     highlights: [
-      '4th place in the She Helps Hackathon.',
-      'Software in Healthcare track.',
-      'In collaboration with Teriak Kilani Group Labs.'
+      '4th place at the She Helps Hackathon.',
+      'Healthcare and software solution for people with asthma.',
+      'Built in collaboration with Lab Teriak.'
     ],
-    stack: ['Healthcare', 'Software'],
-    skills: ['Innovation', 'Teamwork'],
+    stack: ['Healthcare', 'Software', 'Asthma Care'],
+    skills: ['Innovation', 'Teamwork', 'Human-Centred Design'],
     techStack: []
   }
 ];

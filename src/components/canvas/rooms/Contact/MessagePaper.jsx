@@ -146,7 +146,7 @@ const SmoothButton = ({ texture, onClick, position, size, text, fontPath }) => {
     );
 };
 
-// Web3Forms API Key — loaded from environment variable so it's not exposed in the repo.
+// Web3Forms API Key, loaded from environment variable so it's not exposed in the repo.
 // Set VITE_WEB3FORMS_KEY in .env (local dev) and in Cloudflare Pages dashboard (production).
 const WEB3FORMS_KEY = import.meta.env.VITE_WEB3FORMS_KEY || '';
 
@@ -165,7 +165,7 @@ const ALLOWED_ORIGINS = CONFIGURED_ORIGINS.length
 // Multi-layer defense: Bigram NLP analysis, rate limiting, timing traps
 // ═══════════════════════════════════════════════════════════════════════
 
-// Common bigrams in English + Polish — real words use these frequently.
+// Common bigrams in English + Polish, real words use these frequently.
 // Gibberish like "dwgfn" or "ndwajdnw" will score very low against this set.
 const COMMON_BIGRAMS = new Set([
     // English top bigrams
@@ -215,7 +215,7 @@ const scoreWord = (word) => {
     return bigramScore * vowelPenalty * clusterPenalty;
 };
 
-// Main content analyzer — scores every word and computes an aggregate
+// Main content analyzer, scores every word and computes an aggregate
 const analyzeContentAI = (text, isSubject = false) => {
     if (!text || text.trim().length < (isSubject ? 2 : 3)) return { isSpam: true, reason: 'Message too short' };
 
@@ -392,7 +392,7 @@ const MessagePaper = ({ position = [0, 0.05, 2], onSend }) => {
             // --- 0b. Timing Trap (must spend >3s on form) ---
             const timeOnForm = Date.now() - formLoadedAt.current;
             if (timeOnForm < 3000) {
-                // Bots submit instantly — silently fake success
+                // Bots submit instantly, silently fake success
                 setSubmitStatus('success');
                 setIsSubmitting(false);
                 return;

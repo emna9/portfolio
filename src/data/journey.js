@@ -33,6 +33,6 @@ export const journeyData = [
     phase: "Stage 06",
     title: "Final-Year Internship",
     period: "Seeking · January 2027",
-    description: "Looking for a 6-month final-year internship focused on reliable, grounded AI solutions — turning real-world needs into practical technical systems."
+    description: "Looking for a 6-month final-year internship focused on reliable, grounded AI solutions, turning real-world needs into practical technical systems."
   }
 ];

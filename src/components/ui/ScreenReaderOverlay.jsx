@@ -6,7 +6,7 @@ import { extracurricularCards } from '../../data/extracurricular';
 import '../../styles/ScreenReaderOverlay.scss';
 
 /**
- * ScreenReaderOverlay — A7 Accessibility
+ * ScreenReaderOverlay, A7 Accessibility
  * 
  * Invisible HTML layer providing screen reader access to 3D canvas content.
  * Contains buttons/links matching interactive 3D elements (doors, rooms).
@@ -34,7 +34,7 @@ const ScreenReaderOverlay = () => {
 
             {/* Main accessible navigation */}
             <nav id="sr-main-nav" className="sr-only" aria-label="Portfolio rooms">
-                <h1>Emna Smaali — Software Engineering Student</h1>
+                <h1>Emna Smaali, Software Engineering Student</h1>
                 <h2>Portfolio Navigation</h2>
 
                 {!hasEntered && (
@@ -47,32 +47,32 @@ const ScreenReaderOverlay = () => {
                         <ul>
                             <li>
                                 <button onClick={() => teleportTo('about')} type="button">
-                                    About — My story, education, awards, and skills
+                                    About, My story, education, awards, and skills
                                 </button>
                             </li>
                             <li>
                                 <button onClick={() => teleportTo('gallery')} type="button">
-                                    Projects — My selected projects
+                                    Projects, My selected projects
                                 </button>
                             </li>
                             <li>
                                 <button onClick={() => teleportTo('experience')} type="button">
-                                    The Experience — My professional experience
+                                    The Experience, My professional experience
                                 </button>
                             </li>
                             <li>
                                 <button onClick={() => teleportTo('rewards')} type="button">
-                                    Rewards — Awards and recognition
+                                    Rewards, Awards and recognition
                                 </button>
                             </li>
                             <li>
                                 <button onClick={() => teleportTo('extracurricular')} type="button">
-                                    Extracurricular — Leadership and activities
+                                    Extracurricular, Leadership and activities
                                 </button>
                             </li>
                             <li>
                                 <button onClick={() => teleportTo('contact')} type="button">
-                                    Contact — Get in touch with me
+                                    Contact, Get in touch with me
                                 </button>
                             </li>
                         </ul>

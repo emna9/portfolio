@@ -19,8 +19,8 @@ export const projects = [
         "10+ platform features across 3 user roles",
         "Requirements and use cases prioritized with a team of 5"
       ],
-      outcome: "1st Place — Senior Student Project Competition, MedTech–SMU (2026).",
-      results: "1st Place — Senior Student Project Competition, MedTech–SMU (2026)."
+      outcome: "1st Place, Senior Student Project Competition, MedTech–SMU (2026).",
+      results: "1st Place, Senior Student Project Competition, MedTech–SMU (2026)."
     }
   },
   {

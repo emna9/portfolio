@@ -20,9 +20,9 @@ const getWarmGlowTexture = () => {
     canvas.height = 128;
     const ctx = canvas.getContext('2d');
     const gradient = ctx.createLinearGradient(0, 0, 0, 128);
-    gradient.addColorStop(0, 'rgba(255, 198, 120, 0)');
-    gradient.addColorStop(0.5, 'rgba(255, 192, 108, 0.55)');
-    gradient.addColorStop(1, 'rgba(255, 192, 108, 0)');
+    gradient.addColorStop(0, 'rgba(255, 240, 214, 0)');
+    gradient.addColorStop(0.5, 'rgba(255, 238, 208, 0.5)');
+    gradient.addColorStop(1, 'rgba(255, 238, 208, 0)');
     ctx.fillStyle = gradient;
     ctx.fillRect(0, 0, 8, 128);
     warmGlowTexture = new THREE.CanvasTexture(canvas);
@@ -872,9 +872,9 @@ const CorridorWalls = ({ zStart = 10, length = 80, doorPositions = [], zClip = 1
                                 <planeGeometry args={[seg.width, 0.86]} />
                                 <meshBasicMaterial
                                     map={getWarmGlowTexture()}
-                                    color="#FFC078"
+                                    color="#FFE8C9"
                                     transparent
-                                    opacity={0.36}
+                                    opacity={0.3}
                                     depthWrite={false}
                                     blending={THREE.AdditiveBlending}
                                 />
@@ -882,9 +882,9 @@ const CorridorWalls = ({ zStart = 10, length = 80, doorPositions = [], zClip = 1
                             <mesh position={[0, corridorHeight / 2 - 0.035, 0.009]}>
                                 <planeGeometry args={[seg.width, 0.07]} />
                                 <meshBasicMaterial
-                                    color="#FFD08A"
+                                    color="#FFF0D8"
                                     transparent
-                                    opacity={0.16}
+                                    opacity={0.12}
                                     depthWrite={false}
                                     blending={THREE.AdditiveBlending}
                                 />
