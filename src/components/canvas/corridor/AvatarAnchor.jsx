@@ -137,8 +137,8 @@ const AvatarAnchor = () => {
         // During the introduction she stands in front of the main inside door,
         // then walks closer once the tour is dismissed.
         const holdIntro = (tutorialOpen || isIntroLookBack()) && now - firstEntryAt.current < 40;
-        const mobileOffset = window.innerWidth < 640 ? 1.2 : 0;
-        const targetDistance = (holdIntro ? 5.4 : REST_DISTANCE) + mobileOffset;
+        const mobileOffset = window.innerWidth < 640 ? 0.3 : 0;
+        const targetDistance = holdIntro ? 4.2 : (REST_DISTANCE + mobileOffset);
         currentDistance.current = THREE.MathUtils.lerp(currentDistance.current, targetDistance, 0.035);
         const distance = currentDistance.current;
         const approaching = Math.abs(currentDistance.current - targetDistance) > 0.05;

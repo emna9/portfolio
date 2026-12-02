@@ -14,6 +14,7 @@ import MainDoorInterior from './corridor/MainDoorInterior';
 import useInfiniteCamera from '../../hooks/useInfiniteCamera';
 import SignSystem from './entrance/SignSystem';
 import { useScene } from '../../context/SceneContext';
+import { isIntroLookBack } from '../../utils/controls';
 
 // Positioning:
 // - Segment -1's SegmentDoors are at Z=15
@@ -35,6 +36,7 @@ const Experience = ({ isLoaded, onSceneReady, performanceTier }) => {
     const { hasEntered, markEntered, enterRoom, isTeleporting, isInRoom, pendingDoorClick } = useScene();
 
     const { camera } = useThree();
+    const corridorGroupRef = useRef();
 
     // Camera control - both scroll and parallax only work after entering
     // Disable during teleporting to prevent scroll interference
@@ -52,6 +54,14 @@ const Experience = ({ isLoaded, onSceneReady, performanceTier }) => {
     // it conflicted with DoorSection's direct control and caused camera jumps.
     // The scrollEnabled/parallaxEnabled props already handle disabling scroll when in room.
 
+
+    // During the intro look-back, hide the corridor so the camera only sees
+    // the clean inside-door vignette instead of stray sawtooth wall edges.
+    useFrame(() => {
+        if (corridorGroupRef.current) {
+            corridorGroupRef.current.visible = !isIntroLookBack();
+        }
+    });
 
     // Handle entrance complete
     const handleEntranceComplete = useCallback(() => {
@@ -105,12 +115,14 @@ const Experience = ({ isLoaded, onSceneReady, performanceTier }) => {
             )}
 
             {/* === INFINITE CORRIDOR (segment -1 SegmentDoors hidden during entrance) === */}
-            <InfiniteCorridorManager
-                onDoorEnter={handleDoorEnter}
-                hideDoorsForSegments={hasEntered ? [] : [-1]} // Hide segment -1's doors until entered
-                clipSegmentNeg1={!hasEntered} // Clip segment -1 visualization until entered
-                setCameraOverride={setCameraOverride}
-            />
+            <group ref={corridorGroupRef}>
+                <InfiniteCorridorManager
+                    onDoorEnter={handleDoorEnter}
+                    hideDoorsForSegments={hasEntered ? [] : [-1]} // Hide segment -1's doors until entered
+                    clipSegmentNeg1={!hasEntered} // Clip segment -1 visualization until entered
+                    setCameraOverride={setCameraOverride}
+                />
+            </group>
 
             {/* === TELEPORT ROOM (renders room directly during teleportation) === */}
             <TeleportRoom />

@@ -3,7 +3,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { isIntroLookBack, setIntroCameraBusy } from '../../../utils/controls';
 
-const INTRO_POSITION = new THREE.Vector3(0, 0.2, 15.5);
+const INTRO_POSITION = new THREE.Vector3(0, 0.2, 17.4);
 const INTRO_LOOK_AT = new THREE.Vector3(0, 0.8, 22);
 const INTRO_DURATION = 1.1;
 
