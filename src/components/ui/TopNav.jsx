@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useScene } from '../../context/SceneContext';
 import { useGuidance } from '../../context/GuidanceContext';
-import { setSkipIntro, requestEnterHouse, hasSeenTutorial } from '../../utils/controls';
+import { setSkipIntro, requestEnterHouse } from '../../utils/controls';
 import { isSfxEnabled, setSfxEnabled, playWelcome } from '../../utils/sfx';
 import { useLanguage } from '../../context/LanguageContext';
 import { CV_FILES } from '../../data/cvFiles';
@@ -97,16 +97,11 @@ const TopNav = () => {
         setMobileOpen(false);
         setIsHelpOpen(false);
         if (!hasEntered) {
-            // A section chosen from the landing takes priority over any deep link.
+            // Every entry starts with the guided tour in the hall, even when a
+            // section was chosen from the landing.
             deeplinkHandled.current = true;
-            if (hasSeenTutorial()) {
-                pendingRef.current = roomId;
-                setSkipIntro(true);
-            } else {
-                // First visit: enter the corridor and let the guided tutorial play.
-                pendingRef.current = null;
-                setSkipIntro(false);
-            }
+            pendingRef.current = null;
+            setSkipIntro(false);
             requestEnterHouse();
             return;
         }

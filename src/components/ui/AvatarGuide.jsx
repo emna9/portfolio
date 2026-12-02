@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useScene } from '../../context/SceneContext';
 import { useGuidance, useNearestDoor } from '../../context/GuidanceContext';
 import { getDoorInfo } from '../../data/doorContent';
-import { hasSeenTutorial, getMovementState, setIntroLookBack, isEntranceOpening, shouldSkipIntro, requestEnterHouse } from '../../utils/controls';
+import { getMovementState, setIntroLookBack, isEntranceOpening, requestEnterHouse } from '../../utils/controls';
 import { Typewriter } from './Typewriter';
 import { playWelcome } from '../../utils/sfx';
 import { useLanguage } from '../../context/LanguageContext';
@@ -100,6 +100,7 @@ const AvatarGuide = () => {
     const welcomedRef = useRef(false);
     const landingWavedRef = useRef(false);
     const landingWelcomeRef = useRef(false);
+    const tutorialPlayedRef = useRef(false);
     const nearestRef = useRef(nearestDoor);
 
     const wave = useCallback(() => {
@@ -145,11 +146,12 @@ const AvatarGuide = () => {
         };
     }, [hasEntered]);
 
-    // First visit: she walks in, stops, turns, waves, then introduces herself.
+    // Every house entry: play the welcome tour once per session.
     useEffect(() => {
         if (!hasEntered || isInRoom || isTeleporting) return undefined;
-        if (hasSeenTutorial() || shouldSkipIntro()) return undefined;
-        const timer = setTimeout(() => openTutorial(), 2400);
+        if (tutorialPlayedRef.current) return undefined;
+        tutorialPlayedRef.current = true;
+        const timer = setTimeout(() => openTutorial(), 1600);
         return () => clearTimeout(timer);
     }, [hasEntered, isInRoom, isTeleporting, openTutorial]);
 
