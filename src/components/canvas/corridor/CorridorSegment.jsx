@@ -5,6 +5,7 @@ import CorridorWalls from './CorridorWalls';
 import DoorSection from './DoorSection';
 import SegmentDoors from './SegmentDoors';
 import CorridorDecorations from './CorridorDecorations';
+import { useLanguage } from '../../../context/LanguageContext';
 
 /**
  * CorridorSegment Component
@@ -32,6 +33,15 @@ const CorridorSegment = ({
     zClip = 100000, // Clipping plane (render everything with Z < zClip)
     setCameraOverride // Function to take over camera control
 }) => {
+    const { lang } = useLanguage();
+    const doorLabelsFr = {
+        PROJECTS: 'PROJETS',
+        'THE EXPERIENCE': 'EXPÉRIENCE',
+        REWARDS: 'RÉCOMPENSES',
+        'THE ABOUT': 'À PROPOS',
+        "LET'S CONNECT": 'CONTACT',
+        EXTRACURRICULAR: 'EXTRA-SCOLAIRE'
+    };
 
     // Calculate Z offset based on segment index
     // Segment 0 starts at Z=10, goes to Z=-70
@@ -142,6 +152,7 @@ const CorridorSegment = ({
                     ]}
                     side={door.side}
                     label={door.label}
+                    displayLabel={lang === 'fr' ? (doorLabelsFr[door.label] || door.label) : door.label}
                     roomId={door.roomId}
                     icon={door.icon}
                     color={door.color}

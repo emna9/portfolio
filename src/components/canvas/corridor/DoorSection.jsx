@@ -101,6 +101,7 @@ const DoorSection = ({
     roomId, // ID for context updates (gallery, studio, etc)
     icon,
     onEnter,
+    displayLabel,
     autoCloseDelay = 3000,
     enterDistance = 8, // Default fly-through distance
     setCameraOverride, // Function to take control of camera from hook
@@ -173,7 +174,7 @@ const DoorSection = ({
     }, [label, roomId]);
 
     // Wall title shown beside the door
-    const wallTitle = ({
+    const wallTitle = displayLabel || ({
         'THE GALLERY': 'GALLERY',
         'PROJECTS': 'PROJECTS',
         'THE EXPERIENCE': 'EXPERIENCE',

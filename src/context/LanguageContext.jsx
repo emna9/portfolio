@@ -92,6 +92,7 @@ const STRINGS = {
             awardRecognition: 'AWARD & RECOGNITION',
             clickToOpen: 'CLICK TO OPEN'
         },
+        loading: { room: 'Preparing the room…' },
         achievements: {
             steps: 'STEPS',
             soundPrompt: 'Click a door to enter. Audio is currently',
@@ -230,6 +231,7 @@ const STRINGS = {
             awardRecognition: 'DISTINCTION & RECONNAISSANCE',
             clickToOpen: 'CLIQUER POUR OUVRIR'
         },
+        loading: { room: 'Préparation de la salle…' },
         achievements: {
             steps: 'ÉTAPES',
             soundPrompt: 'Cliquez sur une porte pour entrer. L’audio est actuellement',

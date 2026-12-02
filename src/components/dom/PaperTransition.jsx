@@ -2,6 +2,7 @@ import { useEffect, useRef, useMemo, useState } from 'react';
 import gsap from 'gsap';
 import { useScene } from '../../context/SceneContext';
 import { useAudio } from '../../context/AudioManager';
+import { useLanguage } from '../../context/LanguageContext';
 import '../../styles/Preloader.scss'; // Reuse preloader styles
 
 /**
@@ -40,6 +41,7 @@ const PaperTransition = () => {
         teleportTarget
     } = useScene();
     const { play } = useAudio();
+    const { t } = useLanguage();
 
     const containerRef = useRef(null);
     const leftHalfRef = useRef(null);
@@ -217,7 +219,7 @@ const PaperTransition = () => {
             {showLoading && (
                 <div className="paper-loading" role="status" aria-live="polite">
                     <span className="paper-loading__spinner" aria-hidden="true" />
-                    <span>Preparing the room…</span>
+                    <span>{t('loading.room')}</span>
                 </div>
             )}
         </div>
