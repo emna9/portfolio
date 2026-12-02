@@ -25,12 +25,12 @@ const NavigationUI = () => {
         teleportTo,
         isTeleporting,
         isRoomLoading,
+        teleportPhase,
         overlayContent
     } = useScene();
     const { avatarSpeaking, tutorialOpen, closeTutorial } = useGuidance();
     const { t } = useLanguage();
     const [isExiting, setIsExiting] = useState(false);
-    const [showRoomUi, setShowRoomUi] = useState(false);
 
     useEffect(() => {
         if (!isInRoom) setIsExiting(false);
@@ -39,17 +39,6 @@ const NavigationUI = () => {
     useEffect(() => {
         if (isInRoom || isTeleporting) setIsExiting(false);
     }, [isInRoom, isTeleporting]);
-
-    // Let the room paint first, then fade the controls and hint in together.
-    useEffect(() => {
-        if (!isInRoom || isRoomLoading || isExiting) {
-            setShowRoomUi(false);
-            return undefined;
-        }
-
-        const timer = setTimeout(() => setShowRoomUi(true), 560);
-        return () => clearTimeout(timer);
-    }, [isInRoom, isRoomLoading, isExiting]);
 
     const currentIndex = ROOM_ORDER.indexOf(currentRoom);
     const nextRoom = currentIndex >= 0
@@ -120,7 +109,7 @@ const NavigationUI = () => {
             {/* Global Achievement Popup - hidden while Emna is speaking */}
             {!tutorialOpen && !avatarSpeaking && <AchievementPopup />}
 
-            {hasEntered && isInRoom && showRoomUi && !overlayContent && !isExiting && (
+            {hasEntered && isInRoom && !isRoomLoading && !isTeleporting && !teleportPhase && !overlayContent && !isExiting && (
                 <div className="room-ui">
                     {hint && (
                         <div className="room-keyhint" aria-hidden="true">
