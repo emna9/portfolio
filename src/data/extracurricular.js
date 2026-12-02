@@ -16,7 +16,6 @@ export const extracurricularCards = [
       'Coached teams in brainstorming sessions.',
       'Mentored members to foster creativity.'
     ],
-    stack: ['Training', 'Workshops', 'Team Coaching', 'Mentoring'],
     skills: ['Leadership', 'Public Speaking', 'Creativity', 'Team Development'],
     techStack: []
   },
@@ -36,7 +35,6 @@ export const extracurricularCards = [
       'Planned and implemented impactful initiatives tailored to community needs.',
       'Guided community service actions across key areas such as health and education.'
     ],
-    stack: ['Community Service', 'Event Planning', 'Social Impact'],
     skills: ['Leadership', 'Project Planning', 'Community Engagement', 'Empathy'],
     techStack: []
   },
@@ -57,7 +55,6 @@ export const extracurricularCards = [
       'Team coordination and performance tracking.',
       'Internal communication & conflict resolution.'
     ],
-    stack: ['Recruitment', 'Onboarding', 'Performance Tracking', 'Communication'],
     skills: ['Human Resources', 'Team Coordination', 'Conflict Resolution', 'People Management'],
     techStack: []
   }

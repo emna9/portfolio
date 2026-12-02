@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useScene } from '../../context/SceneContext';
 import { useGuidance, useNearestDoor } from '../../context/GuidanceContext';
 import { getDoorInfo } from '../../data/doorContent';
+import { useLanguage } from '../../context/LanguageContext';
 import { Typewriter } from './Typewriter';
 import VirtualPad from './VirtualPad';
 import '../../styles/Guidance.scss';
@@ -25,6 +26,7 @@ const GuidanceUI = () => {
         avatarSpeaking,
     } = useGuidance();
     const nearestDoor = useNearestDoor();
+    const { lang } = useLanguage();
 
     const [toast, setToast] = useState(null);
     const [showRoomLoading, setShowRoomLoading] = useState(false);
@@ -47,14 +49,14 @@ const GuidanceUI = () => {
             setToast(null);
             return undefined;
         }
-        const info = getDoorInfo(currentRoom);
+        const info = getDoorInfo(currentRoom, lang);
         if (!info) return undefined;
         setToast(info.intro);
         toastTimer.current = setTimeout(() => setToast(null), 7000);
         return () => {
             if (toastTimer.current) clearTimeout(toastTimer.current);
         };
-    }, [currentRoom, isInRoom]);
+    }, [currentRoom, isInRoom, lang]);
 
     // ENTER to open the nearby door, ESC to leave a room or close Help.
     useEffect(() => {

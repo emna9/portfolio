@@ -109,7 +109,6 @@ export const CONTENT_FR = {
                 "Coaching des équipes lors des sessions de brainstorming.",
                 "Mentorat des membres pour favoriser la créativité."
             ],
-            stack: ['Formation', 'Ateliers', 'Coaching d’équipe', 'Mentorat'],
             skills: ['Leadership', 'Prise de parole', 'Créativité', 'Développement d’équipe']
         },
         'rotaract-carthago': {
@@ -119,7 +118,6 @@ export const CONTENT_FR = {
                 "Planification et mise en œuvre d’initiatives à impact adaptées aux besoins communautaires.",
                 "Encadrement d’actions de service communautaire dans des domaines clés comme la santé et l’éducation."
             ],
-            stack: ['Service communautaire', 'Organisation d’événements', 'Impact social'],
             skills: ['Leadership', 'Planification de projet', 'Engagement communautaire', 'Empathie']
         },
         'securinets-smu': {
@@ -130,7 +128,6 @@ export const CONTENT_FR = {
                 "Coordination d’équipe et suivi des performances.",
                 "Communication interne et résolution des conflits."
             ],
-            stack: ['Recrutement', 'Onboarding', 'Suivi des performances', 'Communication'],
             skills: ['Ressources humaines', 'Coordination d’équipe', 'Résolution de conflits', 'Gestion des personnes']
         }
     },

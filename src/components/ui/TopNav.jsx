@@ -4,6 +4,7 @@ import { useGuidance } from '../../context/GuidanceContext';
 import { setSkipIntro, requestEnterHouse } from '../../utils/controls';
 import { isSfxEnabled, setSfxEnabled, playWelcome } from '../../utils/sfx';
 import { useLanguage } from '../../context/LanguageContext';
+import { CV_FILES } from '../../data/cvFiles';
 import HelpPanel from './HelpPanel';
 import '../../styles/TopNav.scss';
 
@@ -27,8 +28,10 @@ const TopNav = () => {
     const { closeTutorial } = useGuidance();
     const [mobileOpen, setMobileOpen] = useState(false);
     const [isHelpOpen, setIsHelpOpen] = useState(false);
+    const [isCvOpen, setIsCvOpen] = useState(false);
     const [sfxOn, setSfxOn] = useState(isSfxEnabled);
     const pendingRef = useRef(null);
+    const cvRef = useRef(null);
 
     // If a section was chosen from the landing page, enter and go there directly.
     useEffect(() => {
@@ -71,6 +74,24 @@ const TopNav = () => {
         window.addEventListener('keydown', onKeyDown);
         return () => window.removeEventListener('keydown', onKeyDown);
     }, [isHelpOpen]);
+
+    useEffect(() => {
+        if (!isCvOpen) return undefined;
+        const closeOnOutside = (event) => {
+            if (cvRef.current && !cvRef.current.contains(event.target)) {
+                setIsCvOpen(false);
+            }
+        };
+        const closeOnEscape = (event) => {
+            if (event.key === 'Escape') setIsCvOpen(false);
+        };
+        document.addEventListener('pointerdown', closeOnOutside);
+        window.addEventListener('keydown', closeOnEscape);
+        return () => {
+            document.removeEventListener('pointerdown', closeOnOutside);
+            window.removeEventListener('keydown', closeOnEscape);
+        };
+    }, [isCvOpen]);
 
     const goTo = (roomId) => {
         setMobileOpen(false);
@@ -139,14 +160,39 @@ const TopNav = () => {
                                 {t(`nav.${section.key}`)}
                             </button>
                         ))}
-                        <a
-                            className="top-nav__cv"
-                            href="Emna_Smaali_CV.pdf"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                        >
-                            {t('nav.cv')}
-                        </a>
+                        <div className="top-nav__cv-wrap" ref={cvRef}>
+                            <button
+                                type="button"
+                                className={`top-nav__cv ${isCvOpen ? 'is-open' : ''}`}
+                                onClick={() => setIsCvOpen(open => !open)}
+                                aria-haspopup="true"
+                                aria-expanded={isCvOpen}
+                            >
+                                {t('nav.cv')} <span className="top-nav__cv-caret" aria-hidden="true">▾</span>
+                            </button>
+                            {isCvOpen && (
+                                <div className="top-nav__cv-menu" role="menu">
+                                    <a
+                                        role="menuitem"
+                                        href={CV_FILES.en}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        onClick={() => setIsCvOpen(false)}
+                                    >
+                                        {t('nav.cvEnglish')}
+                                    </a>
+                                    <a
+                                        role="menuitem"
+                                        href={CV_FILES.fr}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        onClick={() => setIsCvOpen(false)}
+                                    >
+                                        {t('nav.cvFrench')}
+                                    </a>
+                                </div>
+                            )}
+                        </div>
                     </nav>
 
                     <div className="top-nav__actions">
@@ -248,14 +294,24 @@ const TopNav = () => {
                             {t(`nav.${section.key}`)}
                         </button>
                     ))}
-                    <a
-                        className="top-nav__mobile-cv"
-                        href="Emna_Smaali_CV.pdf"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                    >
-                        {t('nav.viewCv')}
-                    </a>
+                    <div className="top-nav__mobile-cv-group">
+                        <a
+                            className="top-nav__mobile-cv"
+                            href={CV_FILES.en}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
+                            {t('nav.cvEnglish')}
+                        </a>
+                        <a
+                            className="top-nav__mobile-cv"
+                            href={CV_FILES.fr}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
+                            {t('nav.cvFrench')}
+                        </a>
+                    </div>
                 </div>
             </header>
 

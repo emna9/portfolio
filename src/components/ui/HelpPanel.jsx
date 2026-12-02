@@ -4,6 +4,7 @@ import { useGuidance } from '../../context/GuidanceContext';
 import { useAchievements, ACHIEVEMENTS } from '../../context/AchievementsContext';
 import { getDoorInfo, ROOM_ORDER } from '../../data/doorContent';
 import { useLanguage } from '../../context/LanguageContext';
+import { CV_FILES } from '../../data/cvFiles';
 import { isSfxEnabled, setSfxEnabled, playWelcome } from '../../utils/sfx';
 import '../../styles/Guidance.scss';
 
@@ -144,7 +145,7 @@ const HelpPanel = ({ isOpen, onClose }) => {
                         </button>
                         <a
                             className="help-action help-action--cv"
-                            href="Emna_Smaali_CV.pdf"
+                            href={lang === 'fr' ? CV_FILES.fr : CV_FILES.en}
                             target="_blank"
                             rel="noopener noreferrer"
                         >

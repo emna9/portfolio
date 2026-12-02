@@ -8,6 +8,8 @@ import { useScene } from '../../../../context/SceneContext';
 import GalleryClouds from '../Gallery/GalleryClouds';
 import { useAchievements } from '../../../../context/AchievementsContext';
 import { useAudio } from '../../../../context/AudioManager';
+import { useLanguage } from '../../../../context/LanguageContext';
+import { CV_FILES } from '../../../../data/cvFiles';
 
 // ============================================
 // ============================================
@@ -95,6 +97,7 @@ const ContactRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
     const { isTeleporting } = useScene();
     const { showTutorial, hidePopup } = useAchievements();
     const { globalVolume, isMuted } = useAudio();
+    const { lang } = useLanguage();
     const effectiveVolume = isMuted ? 0 : AUDIO_SETTINGS.volume * globalVolume;
 
     const audioRef = useRef();
@@ -382,7 +385,7 @@ const ContactRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
                 rotation={[0, -0.2, 0]}
                 texturePath="textures/contact/beczka.webp"
                 label="RESUME"
-                onClick={() => window.open('Emna_Smaali_CV.pdf', '_blank')}
+                onClick={() => window.open(lang === 'fr' ? CV_FILES.fr : CV_FILES.en, '_blank')}
                 paintOnBeforeCompile={onBeforeCompile}
                 paintUniforms={uniformsData}
             />

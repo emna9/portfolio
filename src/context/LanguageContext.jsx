@@ -13,7 +13,9 @@ const STRINGS = {
             extracurricular: 'Extracurricular',
             contact: 'Contact',
             cv: 'CV',
-            viewCv: 'View CV'
+            viewCv: 'View CV',
+            cvEnglish: 'English CV',
+            cvFrench: 'French CV'
         },
         actions: {
             exitRoom: 'Exit room',
@@ -152,7 +154,9 @@ const STRINGS = {
             extracurricular: 'Extra-scolaire',
             contact: 'Contact',
             cv: 'CV',
-            viewCv: 'Voir le CV'
+            viewCv: 'Voir le CV',
+            cvEnglish: 'CV anglais',
+            cvFrench: 'CV français'
         },
         actions: {
             exitRoom: 'Quitter la salle',
