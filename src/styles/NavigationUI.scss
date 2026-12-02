@@ -1028,18 +1028,18 @@
 
     &--next {
         background:
-            linear-gradient(rgba(99, 43, 59, 0.94), rgba(79, 30, 43, 0.94)),
+            linear-gradient(rgba(255, 252, 244, 0.86), rgba(234, 221, 198, 0.86)),
             url('/textures/paper-texture.webp') center center;
         background-size: cover;
-        color: #F3EBDD;
+        color: #422A28;
     }
 
     &--exit {
         background:
-            linear-gradient(rgba(99, 43, 59, 0.94), rgba(79, 30, 43, 0.94)),
+            linear-gradient(rgba(255, 252, 244, 0.86), rgba(234, 221, 198, 0.86)),
             url('/textures/paper-texture.webp') center center;
         background-size: cover;
-        color: #F3EBDD;
+        color: #422A28;
     }
 
     &.is-exiting {

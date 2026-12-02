@@ -6,6 +6,7 @@ import gsap from 'gsap';
 import { Observer } from 'gsap/all';
 import { useScene } from '../../../../context/SceneContext';
 import { useLanguage } from '../../../../context/LanguageContext';
+import { localizeContent } from '../../../../data/contentFr';
 
 gsap.registerPlugin(Observer);
 import { useAchievements } from '../../../../context/AchievementsContext';
@@ -131,7 +132,7 @@ const RIGHT_CROP_AMOUNT = 0.2;
 
 const GalleryRoom = ({ showRoom, onReady, isExiting, isWarmup, projectsData, variant = 'gallery' }) => {
     const { openOverlay, overlayContent, isTeleporting } = useScene();
-    const { t } = useLanguage();
+    const { t, lang } = useLanguage();
     const { showTutorial, unlockAchievement, hidePopup } = useAchievements();
     const { globalVolume, isMuted } = useAudio();
     const effectiveVolume = isMuted ? 0 : AUDIO_SETTINGS.volume * globalVolume;
@@ -282,7 +283,11 @@ const GalleryRoom = ({ showRoom, onReady, isExiting, isWarmup, projectsData, var
 
     // Pobieranie danych z Sanity.io (fallback do starych danych)
     const sanityProjects = useGalleryProjects();
-    const activeProjects = projectsData || sanityProjects || FALLBACK_PROJECTS;
+    const activeProjects = useMemo(() => {
+        const source = projectsData || sanityProjects || FALLBACK_PROJECTS;
+        const section = variant === 'gallery' ? 'projects' : variant;
+        return source.map((item) => localizeContent(item, section, lang));
+    }, [projectsData, sanityProjects, variant, lang]);
     const cardCount = activeProjects.length;
 
     useEffect(() => {

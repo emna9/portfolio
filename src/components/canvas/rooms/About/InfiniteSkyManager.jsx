@@ -7,6 +7,7 @@ import SkyChunk, { CHUNK_LENGTH, ROOM_Z } from './SkyChunk';
 import { useScene } from '../../../../context/SceneContext';
 import '../../shaders/RevealBasicMaterial'; // Registers brush-stroke reveal for BasicMaterial
 import { isTouchDevice } from '../../../../utils/deviceDetect';
+import { useLanguage } from '../../../../context/LanguageContext';
 import { useAwards } from '../../../../hooks/useSanityData';
 
 // Reusable Vector3 to avoid allocations in event handlers
@@ -32,6 +33,7 @@ export const BALLOON_AUDIO_SETTINGS = {
  * Reusable Button Component with Hover Effect + Brush-Stroke Reveal
  */
 const AwardButton = ({ onClick, texture, paintedTexture, width, height, position, onHoverChange }) => {
+    const { lang } = useLanguage();
     const isTouch = isTouchDevice();
     const meshRef = useRef();
     const buttonRevealRef = useRef(); // RevealBasicMaterial ref for button sketch
@@ -134,7 +136,7 @@ const AwardButton = ({ onClick, texture, paintedTexture, width, height, position
                 anchorY="middle"
                 font="fonts/CabinSketch-Bold.ttf"
             >
-                VIEW
+                {lang === 'fr' ? 'VOIR' : 'VIEW'}
             </Text>
         </group>
     );
@@ -252,6 +254,7 @@ const InfiniteSkyManager = ({ scrollProgressRef }) => {
  * Elements spread apart as they approach camera
  */
 const IntroMilestone = ({ z, scrollProgressRef }) => {
+    const { lang } = useLanguage();
     // Load avatar texture
     const avatarTexture = useLoader(THREE.TextureLoader, 'textures/about/awatarnachmurce.webp');
     const { camera, viewport } = useThree();
@@ -359,7 +362,7 @@ const IntroMilestone = ({ z, scrollProgressRef }) => {
                 anchorY="middle"
                 font="fonts/CabinSketch-Bold.ttf"
             >
-                SOFTWARE ENGINEERING STUDENT
+                {lang === 'fr' ? 'ÉTUDIANTE EN GÉNIE LOGICIEL' : 'SOFTWARE ENGINEERING STUDENT'}
             </Text>
 
             {/* Motto - Line 1 (spreads right) */}
@@ -373,7 +376,7 @@ const IntroMilestone = ({ z, scrollProgressRef }) => {
                 font="fonts/CabinSketch-Regular.ttf"
                 fontStyle="italic"
             >
-                "Building reliable, grounded AI systems
+                {lang === 'fr' ? '“Construire des systèmes d’IA fiables et ancrés' : '“Building reliable, grounded AI systems'}
             </Text>
 
             {/* Motto - Line 2 (spreads left) */}
@@ -387,7 +390,7 @@ const IntroMilestone = ({ z, scrollProgressRef }) => {
                 font="fonts/CabinSketch-Regular.ttf"
                 fontStyle="italic"
             >
-                that turn real-world needs into practical solutions"
+                {lang === 'fr' ? 'qui transforment les besoins réels en solutions concrètes”' : 'that turn real-world needs into practical solutions”'}
             </Text>
         </group>
     );
@@ -452,15 +455,57 @@ const AWARDS_DATA = {
         }
     }
 };
+const AWARDS_DATA_FR = {
+    featured: {
+        id: 'award-featured',
+        layout: 'certificate_grid',
+        title: 'Leadership & Langues',
+        items: [
+            { label: 'Enactus SMU, Responsable formation', date: 'Leadership', image: 'textures/about/button.webp', url: '#' },
+            { label: 'Securinets SMU, Responsable RH', date: 'Leadership', image: 'textures/about/button.webp', url: '#' },
+            { label: 'Arabe, natif · Français et anglais, professionnel', date: 'Langues', image: 'textures/about/button.webp', url: '#' },
+        ],
+        platformConfig: { label: 'LEADERSHIP', color: '#00D9FF', icon: '⭐' }
+    },
+    sotd: {
+        id: 'award-sotd',
+        layout: 'certificate_grid',
+        title: '3e place, Hackathon de cybersécurité Cr4ck0ut',
+        items: [
+            { label: 'Hackathon de cybersécurité Cr4ck0ut', date: '2024 · Securinets SMU × No Breach', image: 'textures/about/button.webp', url: '#' }
+        ],
+        platformConfig: { label: 'DISTINCTION', color: '#00D9FF', icon: '🥇' }
+    },
+    sotm: {
+        id: 'award-sotm',
+        layout: 'certificate_grid',
+        title: '4e place, Hackathon She Helps',
+        items: [
+            { label: 'Hackathon She Helps, Logiciel en santé', date: '2023 · Teriak Kilani Group Labs', image: 'textures/about/button.webp', url: '#' }
+        ],
+        platformConfig: { label: 'RECONNAISSANCE', color: '#00D9FF', icon: '🎖️' }
+    },
+    other: {
+        id: 'award-other',
+        layout: 'certificate_grid',
+        title: '1re place, Concours de projets étudiants seniors',
+        items: [
+            { label: 'Smart Matching Platform', date: '2026 · MedTech–SMU', image: 'textures/about/button.webp', url: '#' }
+        ],
+        platformConfig: { label: 'PRIX', color: '#00D9FF', icon: '🏆' }
+    }
+};
+
 
 /**
  * AWARDS Milestone - Floating Cards
  * SOTY (center), SOTD, SOTM, Featured (behind)
  */
 const AwardsMilestone = ({ z, scrollProgressRef }) => {
+    const { lang } = useLanguage();
     // Pobieranie danych nagród z Sanity (z fallbackiem)
     const sanityAwards = useAwards();
-    const awardsData = sanityAwards || AWARDS_DATA;
+    const awardsData = lang === 'fr' ? AWARDS_DATA_FR : (sanityAwards || AWARDS_DATA);
 
     const { camera, viewport } = useThree();
     const isTouch = isTouchDevice();
@@ -607,7 +652,7 @@ const AwardsMilestone = ({ z, scrollProgressRef }) => {
                 anchorY="middle"
                 font="fonts/RubikScribble-Regular.ttf"
             >
-                ACHIEVEMENTS
+                {lang === 'fr' ? 'DISTINCTIONS' : 'ACHIEVEMENTS'}
             </Text>
 
             {/* === SOTD (behind SOTY, rendered second) === */}
@@ -800,6 +845,7 @@ const AwardsMilestone = ({ z, scrollProgressRef }) => {
  * UO Island (left) and Freelance Island (right) floating in clouds
  */
 const JourneyMilestone = ({ z, scrollProgressRef }) => {
+    const { lang } = useLanguage();
     const { camera, viewport } = useThree();
     const isTouch = isTouchDevice();
     const groupRef = useRef();
@@ -886,7 +932,7 @@ const JourneyMilestone = ({ z, scrollProgressRef }) => {
                 anchorY="middle"
                 font="fonts/RubikScribble-Regular.ttf"
             >
-                JOURNEY
+                {lang === 'fr' ? 'PARCOURS' : 'JOURNEY'}
             </Text>
 
             {/* Subtitle */}
@@ -898,7 +944,7 @@ const JourneyMilestone = ({ z, scrollProgressRef }) => {
                 anchorY="middle"
                 font="fonts/CabinSketch-Regular.ttf"
             >
-                Education, Internships & Applied AI
+                {lang === 'fr' ? 'Formation, stages et IA appliquée' : 'Education, Internships & Applied AI'}
             </Text>
 
             {/* === EDUCATION ISLAND (Left) === */}
@@ -930,7 +976,7 @@ const JourneyMilestone = ({ z, scrollProgressRef }) => {
                         anchorY="middle"
                         font="fonts/CabinSketch-Bold.ttf"
                     >
-                        EDUCATION
+                        {lang === 'fr' ? 'FORMATION' : 'EDUCATION'}
                     </Text>
                 </group>
 
@@ -976,7 +1022,7 @@ const JourneyMilestone = ({ z, scrollProgressRef }) => {
                         anchorY="middle"
                         font="fonts/CabinSketch-Bold.ttf"
                     >
-                        INTERNSHIPS
+                        {lang === 'fr' ? 'STAGES' : 'INTERNSHIPS'}
                     </Text>
                 </group>
 
@@ -989,7 +1035,7 @@ const JourneyMilestone = ({ z, scrollProgressRef }) => {
                     anchorY="middle"
                     font="fonts/CabinSketch-Bold.ttf"
                 >
-                    5 ROLES · 2024–2026
+                    {lang === 'fr' ? '5 POSTES · 2024–2026' : '5 ROLES · 2024–2026'}
                 </Text>
             </group>
         </group>

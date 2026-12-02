@@ -1,12 +1,14 @@
 import React from 'react';
 import { useAchievements, ACHIEVEMENTS } from '../../context/AchievementsContext';
 import { useAudio } from '../../context/AudioManager';
+import { useLanguage } from '../../context/LanguageContext';
 import { toggleMute as toggleBgmMute, getIsMuted as getBgmMuted, setMusicVolume } from '../../utils/audioManager';
 import '../../styles/AchievementPopup.scss';
 
 const AchievementPopup = () => {
     const { activePopup } = useAchievements();
     const { isMuted, toggleMute, setGlobalVolume } = useAudio();
+    const { t } = useLanguage();
 
     if (!activePopup) return null;
 
@@ -51,13 +53,13 @@ const AchievementPopup = () => {
                     </div>
                 )}
                 <div className="text-content" style={isSoundPrompt ? { alignItems: 'center', textAlign: 'center' } : {}}>
-                    <span className="title">{data.title}</span>
+                    <span className="title">{t(`achievements.${activePopup.id}.title`, data.title)}</span>
 
                     {!isSoundPrompt ? (
-                        <span className="description">{data.label}</span>
+                        <span className="description">{t(`achievements.${activePopup.id}.label`, data.label)}</span>
                     ) : (
                         <span className="description">
-                            Click a door to enter. Audio is currently
+                            {t('achievements.soundPrompt')}
                             <button
                                 className={`inline-sound-toggle ${!isMuted ? 'on' : 'off'}`}
                                 onClick={(e) => {

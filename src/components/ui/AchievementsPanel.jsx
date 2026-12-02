@@ -1,15 +1,17 @@
 import React from 'react';
 import { useAchievements, ACHIEVEMENTS } from '../../context/AchievementsContext';
+import { useLanguage } from '../../context/LanguageContext';
 import '../../styles/AchievementsPanel.scss';
 
 const AchievementsPanel = ({ isOpen, onClose }) => {
     const { completed } = useAchievements();
+    const { t } = useLanguage();
 
     return (
         <div className={`achievements-panel ${isOpen ? 'open' : ''}`} inert={!isOpen ? true : undefined}>
             <div className="achievements-card">
                 <div className="achievements-header">
-                    <h3>TUTORIAL</h3>
+                    <h3>{t('help.title')}</h3>
                     <button
                         className="close-btn"
                         onClick={onClose}
@@ -40,8 +42,8 @@ const AchievementsPanel = ({ isOpen, onClose }) => {
                                     )}
                                 </div>
                                 <div className="achievement-text">
-                                    <div className="achievement-title">{achievement.title}</div>
-                                    <div className="achievement-label">{achievement.label}</div>
+                                    <div className="achievement-title">{t(`achievements.${achievement.id}.title`, achievement.title)}</div>
+                                    <div className="achievement-label">{t(`achievements.${achievement.id}.label`, achievement.label)}</div>
                                 </div>
                             </div>
                         );
@@ -49,7 +51,7 @@ const AchievementsPanel = ({ isOpen, onClose }) => {
                 </div>
 
                 <div className="achievements-footer">
-                    <span>{completed.length} / {Object.keys(ACHIEVEMENTS).length} STEPS</span>
+                    <span>{completed.length} / {Object.keys(ACHIEVEMENTS).length} {t('achievements.steps')}</span>
                 </div>
             </div>
         </div>

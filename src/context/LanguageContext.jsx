@@ -92,6 +92,16 @@ const STRINGS = {
             awardRecognition: 'AWARD & RECOGNITION',
             clickToOpen: 'CLICK TO OPEN'
         },
+        achievements: {
+            steps: 'STEPS',
+            soundPrompt: 'Click a door to enter. Audio is currently',
+            corridor_enter: { title: 'Explorer', label: 'Click a door to enter' },
+            corridor_explore: { title: 'Wanderer', label: 'Walk forward with the up arrow or W' },
+            about_fly: { title: 'Sky Walker', label: 'Hold ↑ or ↓ to fly through my story' },
+            studio_interact: { title: 'Director', label: 'Drag to rotate and browse' },
+            gallery_inspect: { title: 'Art Critic', label: 'Click a project to inspect' },
+            contact_choose: { title: 'Sociable', label: 'Find a contact method' }
+        },
         doors: {
             gallery: {
                 title: 'PROJECTS',
@@ -219,6 +229,16 @@ const STRINGS = {
             extracurricularRecord: 'DOSSIER EXTRA-SCOLAIRE',
             awardRecognition: 'DISTINCTION & RECONNAISSANCE',
             clickToOpen: 'CLIQUER POUR OUVRIR'
+        },
+        achievements: {
+            steps: 'ÉTAPES',
+            soundPrompt: 'Cliquez sur une porte pour entrer. L’audio est actuellement',
+            corridor_enter: { title: 'Exploratrice', label: 'Cliquez sur une porte pour entrer' },
+            corridor_explore: { title: 'Promeneuse', label: 'Avancez avec la flèche du haut ou W' },
+            about_fly: { title: 'Marcheuse du ciel', label: 'Maintenez ↑ ou ↓ pour voler dans mon histoire' },
+            studio_interact: { title: 'Réalisatrice', label: 'Faites glisser pour tourner et parcourir' },
+            gallery_inspect: { title: 'Critique d’art', label: 'Cliquez sur un projet pour l’inspecter' },
+            contact_choose: { title: 'Sociable', label: 'Trouvez un moyen de contact' }
         },
         doors: {
             gallery: {
