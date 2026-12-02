@@ -108,7 +108,7 @@ export const setPov = (value) => {
 };
 
 // Tutorial completion flag
-const TUTORIAL_KEY = 'sketch_tutorial_done_v4';
+const TUTORIAL_KEY = 'sketch_tutorial_done_v5';
 
 export const hasSeenTutorial = () => {
     try {

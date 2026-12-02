@@ -3,6 +3,7 @@ import { useScene } from '../../context/SceneContext';
 import { useGuidance } from '../../context/GuidanceContext';
 import { useAchievements, ACHIEVEMENTS } from '../../context/AchievementsContext';
 import { getDoorInfo, ROOM_ORDER } from '../../data/doorContent';
+import { requestEnterHouse } from '../../utils/controls';
 import { useLanguage } from '../../context/LanguageContext';
 import { CV_FILES } from '../../data/cvFiles';
 import { isSfxEnabled, setSfxEnabled, playWelcome } from '../../utils/sfx';
@@ -13,7 +14,7 @@ import '../../styles/Guidance.scss';
  * Lists every section, explains the controls, offers the CV and replays the intro.
  */
 const HelpPanel = ({ isOpen, onClose }) => {
-    const { teleportTo, currentRoom, isTeleporting, requestExit, isInRoom } = useScene();
+    const { teleportTo, currentRoom, isTeleporting, requestExit, isInRoom, hasEntered } = useScene();
     const { replayTutorial, pov, togglePov, setHelpOpen } = useGuidance();
     const { completed } = useAchievements();
     const { lang, t } = useLanguage();
@@ -45,6 +46,10 @@ const HelpPanel = ({ isOpen, onClose }) => {
 
     const handleRoom = (roomId) => {
         onClose?.();
+        if (!hasEntered) {
+            requestEnterHouse();
+            return;
+        }
         if (roomId === currentRoom) return;
         teleportTo(roomId);
     };
