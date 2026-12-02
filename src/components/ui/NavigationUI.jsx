@@ -47,7 +47,7 @@ const NavigationUI = () => {
             return undefined;
         }
 
-        const timer = setTimeout(() => setShowRoomUi(true), 260);
+        const timer = setTimeout(() => setShowRoomUi(true), 560);
         return () => clearTimeout(timer);
     }, [isInRoom, isRoomLoading, isExiting]);
 
