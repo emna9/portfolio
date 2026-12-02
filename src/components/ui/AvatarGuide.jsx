@@ -116,7 +116,8 @@ const AvatarGuide = () => {
     useEffect(() => {
         if (hasEntered && !welcomedRef.current) {
             welcomedRef.current = true;
-            if (!hasSeenTutorial() && !shouldSkipIntro()) setIntroLookBack(true);
+            // The first tour happens in the normal hall, between the doors.
+            setIntroLookBack(false);
         }
     }, [hasEntered]);
 
