@@ -630,6 +630,7 @@ const GalleryRoom = ({ showRoom, onReady, isExiting, isWarmup, projectsData, var
                             total={cardCount}
                             gap={gap}
                             variant={variant}
+                            t={t}
                             currentScroll={currentScroll}
                             materials={materials}
                             curve={curve}
@@ -805,7 +806,7 @@ const FlyingBird = ({ texture }) => {
 };
 
 // Sub-component for individual project cards
-const ProjectCard = memo(forwardRef(({ index, project, clothespinTexture, currentScroll, materials, curve, isSelected, isFocused, scrollToIndex, onClick, isMobile, isTransitioning, paintProgress, roomOrigin, total, gap, variant, onAwardImageClick }, ref) => {
+const ProjectCard = memo(forwardRef(({ index, project, clothespinTexture, currentScroll, materials, curve, isSelected, isFocused, scrollToIndex, onClick, isMobile, isTransitioning, paintProgress, roomOrigin, total, gap, variant, t, onAwardImageClick }, ref) => {
     const cardRef = useRef();
     const paperRef = useRef(); // Ref for the moving part (Paper)
     const materialRef = useRef();
