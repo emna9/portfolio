@@ -3,6 +3,7 @@ import { useScene } from '../../context/SceneContext';
 import { useGuidance } from '../../context/GuidanceContext';
 import AchievementPopup from './AchievementPopup';
 import { ROOM_ORDER } from '../../data/doorContent';
+import { useLanguage } from '../../context/LanguageContext';
 import '../../styles/NavigationUI.scss';
 
 const CARD_ROOMS = ['gallery', 'experience', 'rewards', 'extracurricular'];
@@ -23,10 +24,13 @@ const NavigationUI = () => {
         hasEntered,
         teleportTo,
         isTeleporting,
+        isRoomLoading,
         overlayContent
     } = useScene();
     const { avatarSpeaking, tutorialOpen, closeTutorial } = useGuidance();
+    const { t } = useLanguage();
     const [isExiting, setIsExiting] = useState(false);
+    const [showRoomUi, setShowRoomUi] = useState(false);
 
     useEffect(() => {
         if (!isInRoom) setIsExiting(false);
@@ -35,6 +39,17 @@ const NavigationUI = () => {
     useEffect(() => {
         if (isInRoom || isTeleporting) setIsExiting(false);
     }, [isInRoom, isTeleporting]);
+
+    // Let the room paint first, then fade the controls and hint in together.
+    useEffect(() => {
+        if (!isInRoom || isRoomLoading || isExiting) {
+            setShowRoomUi(false);
+            return undefined;
+        }
+
+        const timer = setTimeout(() => setShowRoomUi(true), 260);
+        return () => clearTimeout(timer);
+    }, [isInRoom, isRoomLoading, isExiting]);
 
     const currentIndex = ROOM_ORDER.indexOf(currentRoom);
     const nextRoom = currentIndex >= 0
@@ -93,20 +108,20 @@ const NavigationUI = () => {
     const hint = !isInRoom
         ? ''
         : currentRoom === 'about'
-            ? 'Hold ↑ or ↓ to fly through the story'
+            ? t('hints.about')
             : currentRoom === 'contact'
-                ? '← → move between rooms'
+                ? t('hints.contact')
                 : isCardRoom
-                    ? '← → browse cards · Enter opens a card'
-                    : '← → move between rooms';
+                    ? t('hints.cards')
+                    : t('hints.rooms');
 
     return (
         <div className={`navigation-ui ${isInRoom ? 'is-in-room' : ''}`}>
             {/* Global Achievement Popup - hidden while Emna is speaking */}
             {!tutorialOpen && !avatarSpeaking && <AchievementPopup />}
 
-            {hasEntered && isInRoom && !overlayContent && (
-                <>
+            {hasEntered && isInRoom && showRoomUi && !overlayContent && !isExiting && (
+                <div className="room-ui">
                     {hint && (
                         <div className="room-keyhint" aria-hidden="true">
                             {hint}
@@ -116,10 +131,10 @@ const NavigationUI = () => {
                     <div className="room-actions" role="group" aria-label="Room navigation">
                         <button
                             type="button"
-                            className={`room-action room-action--exit ${isExiting ? 'is-exiting' : ''}`}
+                            className="room-action room-action--exit"
                             onClick={handleExitRoom}
                             disabled={isExiting || isTeleporting}
-                            title="Return to the corridor"
+                            title={t('actions.returnCorridor')}
                         >
                             <svg viewBox="0 0 24 24" aria-hidden="true">
                                 <path d="M21 21H3" />
@@ -127,7 +142,7 @@ const NavigationUI = () => {
                                 <path d="M3 12h9" />
                                 <path d="M6 9l-3 3 3 3" />
                             </svg>
-                            <span>Exit room</span>
+                            <span>{t('actions.exitRoom')}</span>
                         </button>
 
                         <button
@@ -135,7 +150,7 @@ const NavigationUI = () => {
                             className="room-action room-action--next"
                             onClick={handleNextRoom}
                             disabled={isTeleporting}
-                            title={`Go to the next room`}
+                            title={t('actions.nextRoomTitle')}
                         >
                             <svg viewBox="0 0 24 24" aria-hidden="true">
                                 <path d="M3 21h18" />
@@ -143,10 +158,10 @@ const NavigationUI = () => {
                                 <path d="M16 12h5" />
                                 <path d="M18 9l3 3-3 3" />
                             </svg>
-                            <span>Next room</span>
+                            <span>{t('actions.nextRoom')}</span>
                         </button>
                     </div>
-                </>
+                </div>
             )}
         </div>
     );

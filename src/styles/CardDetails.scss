@@ -577,7 +577,10 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        padding: 9px;
+        width: fit-content;
+        max-width: 100%;
+        margin: 0 auto;
+        padding: 7px;
         background: #FFF9EE;
         border: 1px solid rgba(66, 42, 40, 0.35);
         box-shadow: 4px 4px 0 rgba(66, 42, 40, 0.16);
@@ -585,14 +588,17 @@
 
         > a {
             display: block;
-            width: 100%;
+            width: auto;
+            max-width: 100%;
             line-height: 0;
         }
 
         img {
             display: block;
-            width: 100%;
-            max-height: 390px;
+            width: auto;
+            height: auto;
+            max-width: 100%;
+            max-height: 420px;
             object-fit: contain;
             background: #fff;
             border: 1px solid rgba(66, 42, 40, 0.22);
@@ -668,7 +674,7 @@
 @media (max-width: 720px) {
     .card-details {
         &__gallery-frame img {
-            max-height: 290px;
+            max-height: 300px;
         }
 
         &__gallery-nav {

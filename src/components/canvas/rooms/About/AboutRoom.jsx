@@ -26,8 +26,8 @@ export const AUDIO_SETTINGS = {
 // Using CHUNK_LENGTH to create looping story (every ~40 units restarts)
 const STORY_MILESTONES = [
     { id: 'intro', position: [0, 0, -15], type: 'intro', title: 'EMNA', subtitle: '< software engineering student • applied ai & genai • tunis />' },
-    { id: 'focus', position: [0, 0, -55], type: 'awards', title: 'ACHIEVEMENTS', subtitle: 'Hackathons • Awards • Recognitions' },
-    { id: 'journey', position: [0, 0, -95], type: 'journey', title: 'JOURNEY', subtitle: 'Education, internships & the path into applied AI' },
+    { id: 'focus', position: [0, 0, -43], type: 'awards', title: 'ACHIEVEMENTS', subtitle: 'Hackathons • Awards • Recognitions' },
+    { id: 'journey', position: [0, 0, -71], type: 'journey', title: 'JOURNEY', subtitle: 'Education, internships & the path into applied AI' },
 ];
 
 const AboutRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
@@ -118,8 +118,8 @@ const AboutRoom = ({ showRoom, onReady, isExiting, isWarmup }) => {
             - (flightInput.current.backward ? 1 : 0);
 
         if (flightDirection !== 0) {
-            scrollVelocity.current += flightDirection * delta * 1.0;
-            scrollVelocity.current = THREE.MathUtils.clamp(scrollVelocity.current, -0.32, 0.32);
+            scrollVelocity.current += flightDirection * delta * 1.2;
+            scrollVelocity.current = THREE.MathUtils.clamp(scrollVelocity.current, -0.42, 0.42);
         } else {
             scrollVelocity.current *= Math.pow(0.02, delta);
             if (Math.abs(scrollVelocity.current) < 0.001) {

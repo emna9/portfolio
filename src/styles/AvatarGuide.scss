@@ -528,14 +528,14 @@ body.avatar-chat-open .avatar-thought {
 
 .avatar-btn {
     padding: 7px 16px 8px;
-    border: 2px solid $ink;
+    border: 2px solid #B8A995;
     border-radius: 11px 13px 10px 12px;
-    background: $wine;
-    box-shadow: 0 4px 12px rgba(66, 42, 40, 0.18);
+    background: #EADDC6;
+    box-shadow: 0 4px 12px rgba(66, 42, 40, 0.12);
     font-family: inherit;
     font-size: 0.8rem;
     font-weight: 700;
-    color: $paper;
+    color: #422A28;
     cursor: pointer;
     transition: transform 0.12s ease, box-shadow 0.12s ease;
 

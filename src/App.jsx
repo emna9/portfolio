@@ -17,6 +17,7 @@ import GuidanceUI from './components/ui/GuidanceUI';
 import TopNav from './components/ui/TopNav';
 import AvatarGuide from './components/ui/AvatarGuide';
 import { GuidanceProvider, useGuidance } from './context/GuidanceContext';
+import { LanguageProvider } from './context/LanguageContext';
 import { useDocumentMeta } from './hooks/useDocumentMeta';
 import { initSfx } from './utils/sfx';
 
@@ -200,7 +201,7 @@ function DeferredTextureWarmer({ isLoaded }) {
         return;
       }
 
-      queue.splice(0, 10).forEach(preloadTexture);
+      queue.splice(0, 12).forEach(preloadTexture);
       if (queue.length) schedule(250);
     };
 
@@ -208,7 +209,7 @@ function DeferredTextureWarmer({ isLoaded }) {
     IMAGE_ASSETS.forEach(preloadBrowserImage);
 
     // Let the landing settle before warming rooms.
-    schedule(350);
+    schedule(100);
 
     return () => {
       cancelled = true;
@@ -236,6 +237,7 @@ function AppContent() {
   }, []);
 
   return (
+    <LanguageProvider>
     <AudioProvider>
       <SceneProvider>
         <GuidanceProvider>
@@ -321,6 +323,7 @@ function AppContent() {
         </GuidanceProvider>
       </SceneProvider>
     </AudioProvider>
+    </LanguageProvider>
   );
 }
 

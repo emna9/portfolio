@@ -5,26 +5,27 @@ import { getDoorInfo } from '../../data/doorContent';
 import { hasSeenTutorial, getMovementState, setIntroLookBack, isEntranceOpening, shouldSkipIntro, requestEnterHouse } from '../../utils/controls';
 import { Typewriter } from './Typewriter';
 import { playWelcome } from '../../utils/sfx';
+import { useLanguage } from '../../context/LanguageContext';
 import '../../styles/AvatarGuide.scss';
 
 const INTRO_STEPS = [
     {
         id: 'hello',
-        kicker: 'A LITTLE HELLO',
-        text: "Oh, hello! I'm Emna. I build and evaluate LLM-powered applications, RAG systems and ML pipelines with Python, hybrid retrieval and REST APIs. I'm looking for a 6-month final-year internship from January 2027. Let me show you around!",
-        next: 'Show me around',
+        kickerKey: 'avatar.helloKicker',
+        textKey: 'avatar.helloText',
+        nextKey: 'avatar.showAround',
     },
     {
         id: 'walk',
-        kicker: 'MOVING AROUND',
-        text: 'Walk forward and back with the arrow keys, or W and S if you prefer. Movement is gentle, and the arrows on the floor follow the central path.',
-        next: 'Got it',
+        kickerKey: 'avatar.walkKicker',
+        textKey: 'avatar.walkText',
+        nextKey: 'avatar.gotIt',
     },
     {
         id: 'doors',
-        kicker: 'THE DOORS',
-        text: 'Each door is a chapter. When you get close, it lights up and tells you what is inside. Start with Projects, the first door on your left - or wander freely, every room is open.',
-        next: "Let's explore",
+        kickerKey: 'avatar.doorsKicker',
+        textKey: 'avatar.doorsText',
+        nextKey: 'avatar.letsExplore',
     },
 ];
 
@@ -82,6 +83,13 @@ const AvatarGuide = () => {
         helpOpen,
     } = useGuidance();
     const nearestDoor = useNearestDoor();
+    const { lang, t } = useLanguage();
+    const introSteps = INTRO_STEPS.map((item) => ({
+        ...item,
+        kicker: t(item.kickerKey),
+        text: t(item.textKey),
+        next: t(item.nextKey),
+    }));
 
     const [step, setStep] = useState(0);
     const [waving, setWaving] = useState(false);
@@ -93,9 +101,6 @@ const AvatarGuide = () => {
     const landingWavedRef = useRef(false);
     const landingWelcomeRef = useRef(false);
     const nearestRef = useRef(nearestDoor);
-    const wasTutorialOpen = useRef(false);
-    const autoHelpShown = useRef(false);
-    const inRoomRef = useRef(isInRoom);
 
     const wave = useCallback(() => {
         setWaving(true);
@@ -122,28 +127,6 @@ const AvatarGuide = () => {
         return () => clearInterval(waveLoop);
     }, [hasEntered, wave]);
 
-    useEffect(() => {
-        inRoomRef.current = isInRoom;
-    }, [isInRoom]);
-
-    // When the first tour ends, drop the help panel once so the visitor can
-    // see the walking controls without hunting for the ? button.
-    useEffect(() => {
-        if (tutorialOpen) {
-            wasTutorialOpen.current = true;
-            return undefined;
-        }
-        if (!wasTutorialOpen.current || autoHelpShown.current) return undefined;
-        if (!hasEntered || isInRoom || isTeleporting) return undefined;
-
-        autoHelpShown.current = true;
-        const timer = setTimeout(() => {
-            if (!inRoomRef.current) {
-                window.dispatchEvent(new CustomEvent('sketch-open-help'));
-            }
-        }, 700);
-        return () => clearTimeout(timer);
-    }, [tutorialOpen, hasEntered, isInRoom, isTeleporting]);
 
     useEffect(() => {
         if (hasEntered) return undefined;
@@ -216,7 +199,7 @@ const AvatarGuide = () => {
         if (!hasEntered || isInRoom || tutorialOpen || helpOpen) return;
         if (!nearestDoor || !nearestDoor.canEnter) return;
         if (spokeRooms.current.has(nearestDoor.roomId)) return;
-        const info = getDoorInfo(nearestDoor.roomId);
+        const info = getDoorInfo(nearestDoor.roomId, lang);
         if (!info?.guide) return;
         spokeRooms.current.add(nearestDoor.roomId);
         showGuideLine({
@@ -225,7 +208,7 @@ const AvatarGuide = () => {
             canEnter: true,
             doorKey: nearestDoor.key,
         });
-    }, [hasEntered, isInRoom, tutorialOpen, helpOpen, nearestDoor, showGuideLine]);
+    }, [hasEntered, isInRoom, tutorialOpen, helpOpen, nearestDoor, showGuideLine, lang]);
 
     // Back to the hall: a short welcome line.
     useEffect(() => {
@@ -239,7 +222,7 @@ const AvatarGuide = () => {
             const timer = setTimeout(() => {
                 showGuideLine({
                     id: 'return',
-                    text: 'Back to the main hall! Where shall we go next?',
+                    text: t('avatar.returnHall'),
                     canEnter: false,
                 });
             }, 1200);
@@ -263,7 +246,7 @@ const AvatarGuide = () => {
             helpedRef.current = true;
             showGuideLine({
                 id: 'help',
-                text: 'Need a little help? Follow the arrows on the floor, or use the top bar to jump between sections.',
+                text: t('avatar.helpHint'),
                 canEnter: false,
             });
         };
@@ -273,17 +256,17 @@ const AvatarGuide = () => {
             clearInterval(timer);
             clearTimeout(initial);
         };
-    }, [hasEntered, isInRoom, tutorialOpen, helpOpen, guideLine, showGuideLine]);
+    }, [hasEntered, isInRoom, tutorialOpen, helpOpen, guideLine, showGuideLine, t]);
 
-    const currentStep = INTRO_STEPS[step];
-    const isLast = step === INTRO_STEPS.length - 1;
+    const currentStep = introSteps[step];
+    const isLast = step === introSteps.length - 1;
 
     const handleNext = () => {
         if (isLast) {
             closeTutorial(true);
             return;
         }
-        setStep(prev => Math.min(prev + 1, INTRO_STEPS.length - 1));
+        setStep(prev => Math.min(prev + 1, introSteps.length - 1));
     };
 
     return (
@@ -444,11 +427,11 @@ const AvatarGuide = () => {
                     {!hasEntered ? (
                         <>
                             <div className="avatar-speech__head">
-                                <span className="avatar-speech__kicker">EMNA</span>
+                                <span className="avatar-speech__kicker">{t('avatar.emna')}</span>
                             </div>
                             <Typewriter
                                 key="landing"
-                                text="I'm Emna, a Software Engineering student building and evaluating LLM-powered applications, RAG systems and ML pipelines. I work with Python, LLM benchmarking, hybrid retrieval and REST APIs. I'm seeking a 6-month final-year internship from January 2027. Want to see the house? Click the door or press Enter."
+                                text={t('avatar.landing')}
                                 speed={18}
                                 className="avatar-speech__text"
                             />
@@ -458,7 +441,7 @@ const AvatarGuide = () => {
                                 onClick={() => requestEnterHouse()}
                             >
                                 <span className="avatar-key avatar-key--wide">ENTER</span>
-                                <span>enter the house</span>
+                                <span>{t('avatar.enterHouse')}</span>
                             </button>
                         </>
                     ) : tutorialOpen ? (
@@ -466,9 +449,9 @@ const AvatarGuide = () => {
                             <div className="avatar-speech__head">
                                 <span className="avatar-speech__kicker">{currentStep.kicker}</span>
                                 <div className="avatar-speech__head-right">
-                                    <span className="avatar-speech__count">{step + 1} / {INTRO_STEPS.length}</span>
+                                    <span className="avatar-speech__count">{step + 1} / {introSteps.length}</span>
                                     <button type="button" className="avatar-speech__skip" onClick={() => closeTutorial(true)}>
-                                        Skip
+                                        {t('avatar.skip')}
                                     </button>
                                 </div>
                             </div>
@@ -486,24 +469,24 @@ const AvatarGuide = () => {
 
                             {step === 2 && (
                                 <p className="avatar-speech__note">
-                                    Recommended first stop: <strong>Projects</strong> - the first door on your left.
+                                    {t('avatar.note')} <strong>{t('avatar.projects')}</strong>, {t('avatar.noteTail')}
                                 </p>
                             )}
 
                             <div className="avatar-speech__footer">
                                 <div className="avatar-speech__dots" aria-hidden="true">
-                                    {INTRO_STEPS.map((item, index) => (
+                                    {introSteps.map((item, index) => (
                                         <span key={item.id} className={index === step ? 'is-active' : ''} />
                                     ))}
                                 </div>
                                 <div className="avatar-speech__actions">
                                     {step > 0 && (
                                         <button type="button" className="avatar-btn avatar-btn--ghost" onClick={() => setStep(prev => prev - 1)}>
-                                            Back
+                                            {t('avatar.back')}
                                         </button>
                                     )}
                                     <button type="button" className="avatar-btn" onClick={handleNext}>
-                                        {isLast ? "Let's explore" : currentStep.next}
+                                        {isLast ? t('avatar.letsExplore') : currentStep.next}
                                     </button>
                                 </div>
                             </div>
@@ -529,7 +512,7 @@ const AvatarGuide = () => {
                                     }}
                                 >
                                     <span className="avatar-key avatar-key--wide">ENTER</span>
-                                    <span>explore</span>
+                                    <span>{t('avatar.explore')}</span>
                                 </button>
                             )}
                         </>

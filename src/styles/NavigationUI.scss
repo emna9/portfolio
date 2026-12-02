@@ -915,8 +915,28 @@
 // IN-ROOM NAVIGATION — explicit Next room / Exit room actions
 // =============================================================================
 
-.room-keyhint {
+.room-ui {
     position: fixed;
+    inset: 0;
+    z-index: 120;
+    pointer-events: none;
+    animation: roomUiIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes roomUiIn {
+    from {
+        opacity: 0;
+        transform: translateY(-6px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.room-keyhint {
+    position: absolute;
     left: 50%;
     bottom: 84px;
     transform: translateX(-50%);
@@ -939,7 +959,7 @@
 }
 
 .room-actions {
-    position: fixed;
+    position: absolute;
     top: calc(var(--nav-height, 58px) + 14px);
     left: 20px;
     right: 20px;

@@ -124,14 +124,14 @@ const PaperTransition = () => {
             timelineRef.current.to(leftHalfRef.current, {
                 xPercent: 0,
                 rotation: 0,
-                duration: 0.12,
+                duration: 0.06,
                 ease: "power2.inOut"
             }, 'close');
 
             timelineRef.current.to(rightHalfRef.current, {
                 xPercent: 0,
                 rotation: 0,
-                duration: 0.12,
+                duration: 0.06,
                 ease: "power2.inOut"
             }, 'close');
         }
@@ -155,21 +155,21 @@ const PaperTransition = () => {
             timelineRef.current.to(leftHalfRef.current, {
                 xPercent: -100,
                 rotation: -2,
-                duration: 0.18,
+                duration: 0.12,
                 ease: "power3.inOut"
             }, 'tear');
 
             timelineRef.current.to(rightHalfRef.current, {
                 xPercent: 100,
                 rotation: 2,
-                duration: 0.18,
+                duration: 0.12,
                 ease: "power3.inOut"
             }, 'tear');
 
             // Fade out container at end
             timelineRef.current.to(containerRef.current, {
                 opacity: 0,
-                duration: 0.08,
+                duration: 0.06,
                 onComplete: () => {
                     gsap.set(containerRef.current, { display: 'none' });
                 }

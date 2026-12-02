@@ -147,6 +147,40 @@
         flex: 0 0 auto;
     }
 
+    &__lang {
+        display: inline-flex;
+        align-items: center;
+        padding: 2px;
+        border: 1px solid rgba(66, 42, 40, 0.24);
+        border-radius: 999px;
+        background: rgba(255, 250, 240, 0.5);
+
+        button {
+            min-width: 28px;
+            padding: 4px 6px;
+            border: 0;
+            border-radius: 999px;
+            background: transparent;
+            color: #805B46;
+            font-family: var(--font-serif, Georgia, 'Times New Roman', serif);
+            font-size: 0.62rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            cursor: pointer;
+            transition: background 0.16s ease, color 0.16s ease;
+
+            &.is-active {
+                background: #632B3B;
+                color: #F3EBDD;
+            }
+
+            &:focus-visible {
+                outline: 2px solid #632B3B;
+                outline-offset: 2px;
+            }
+        }
+    }
+
     &__icon {
         display: grid;
         place-items: center;
@@ -305,6 +339,12 @@
         &__menu {
             width: 32px;
             height: 32px;
+        }
+
+        &__lang button {
+            min-width: 24px;
+            padding: 4px 4px;
+            font-size: 0.56rem;
         }
 
         &__icon svg {

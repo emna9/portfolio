@@ -370,7 +370,7 @@ const DoorSection = ({
 
     // Force shader compilation: let the painted versions render for 2 frames during preloader, then hide
     const compileFramesRef = useRef(0);
-    useFrame(() => {
+    useFrame((state) => {
         // === SHADER COMPILE (first 2 frames only) ===
         if (compileFramesRef.current < 2) {
             compileFramesRef.current++;
@@ -415,12 +415,15 @@ const DoorSection = ({
         const cinematic = cinematicGlow.current;
         const lightLevel = Math.max(glowStrength.current, cinematic);
 
+        const invitationPulse = 1 + Math.sin(state.clock.elapsedTime * 3.2) * 0.09;
+
         if (glowRef.current) {
-            glowRef.current.material.opacity = lightLevel * 0.6;
+            glowRef.current.material.opacity = lightLevel * 0.6 * invitationPulse;
             glowRef.current.visible = lightLevel > 0.02;
+            glowRef.current.scale.setScalar(1 + lightLevel * 0.035 + Math.sin(state.clock.elapsedTime * 3.2) * 0.015);
         }
         if (innerGlowRef.current) {
-            innerGlowRef.current.material.opacity = lightLevel * 0.2;
+            innerGlowRef.current.material.opacity = lightLevel * 0.24 * invitationPulse;
             innerGlowRef.current.visible = lightLevel > 0.02;
         }
 
@@ -720,7 +723,7 @@ const DoorSection = ({
                             if (fastMode) {
                                 signalRoomReady();
                             }
-                        }, 50);
+                        }, 20);
                     }
                 });
             }
@@ -753,7 +756,7 @@ const DoorSection = ({
 
         const timer = setTimeout(() => {
             if (!roomReadyRef.current) handleRoomReady();
-        }, 220);
+        }, 80);
 
         return () => clearTimeout(timer);
     }, [shouldRenderRoom, handleRoomReady]);

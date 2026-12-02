@@ -3,16 +3,17 @@ import { useScene } from '../../context/SceneContext';
 import { useGuidance } from '../../context/GuidanceContext';
 import { setSkipIntro, requestEnterHouse } from '../../utils/controls';
 import { isSfxEnabled, setSfxEnabled, playWelcome } from '../../utils/sfx';
+import { useLanguage } from '../../context/LanguageContext';
 import HelpPanel from './HelpPanel';
 import '../../styles/TopNav.scss';
 
 const SECTIONS = [
-    { id: 'about', label: 'About' },
-    { id: 'gallery', label: 'Projects' },
-    { id: 'experience', label: 'Experience' },
-    { id: 'rewards', label: 'Rewards' },
-    { id: 'extracurricular', label: 'Extracurricular' },
-    { id: 'contact', label: 'Contact' },
+    { id: 'about', key: 'about' },
+    { id: 'gallery', key: 'projects' },
+    { id: 'experience', key: 'experience' },
+    { id: 'rewards', key: 'rewards' },
+    { id: 'extracurricular', key: 'extracurricular' },
+    { id: 'contact', key: 'contact' },
 ];
 
 /**
@@ -22,6 +23,7 @@ const SECTIONS = [
  */
 const TopNav = () => {
     const { hasEntered, currentRoom, isInRoom, isTeleporting, teleportTo, requestExit, deeplinkHandled } = useScene();
+    const { lang, setLang, t } = useLanguage();
     const { closeTutorial } = useGuidance();
     const [mobileOpen, setMobileOpen] = useState(false);
     const [isHelpOpen, setIsHelpOpen] = useState(false);
@@ -41,12 +43,17 @@ const TopNav = () => {
         return () => clearTimeout(timer);
     }, [hasEntered, closeTutorial, teleportTo]);
 
-    // The intro can ask the help panel to drop down once it finishes.
+    // Show the help/tutorial panel first on the landing, then close it when
+    // the visitor enters the house.
     useEffect(() => {
-        const openHelp = () => setIsHelpOpen(true);
-        window.addEventListener('sketch-open-help', openHelp);
-        return () => window.removeEventListener('sketch-open-help', openHelp);
-    }, []);
+        if (hasEntered) {
+            setIsHelpOpen(false);
+            return undefined;
+        }
+
+        const timer = setTimeout(() => setIsHelpOpen(true), 1200);
+        return () => clearTimeout(timer);
+    }, [hasEntered]);
 
     // Keep the app-bar speaker icon in sync with the Help panel toggle.
     useEffect(() => {
@@ -119,7 +126,7 @@ const TopNav = () => {
                             className={`top-nav__link ${homeActive ? 'is-active' : ''}`}
                             onClick={goHome}
                         >
-                            Home
+                            {t('nav.home')}
                         </button>
                         {SECTIONS.map(section => (
                             <button
@@ -129,7 +136,7 @@ const TopNav = () => {
                                 onClick={() => goTo(section.id)}
                                 disabled={isTeleporting}
                             >
-                                {section.label}
+                                {t(`nav.${section.key}`)}
                             </button>
                         ))}
                         <a
@@ -138,11 +145,30 @@ const TopNav = () => {
                             target="_blank"
                             rel="noopener noreferrer"
                         >
-                            CV
+                            {t('nav.cv')}
                         </a>
                     </nav>
 
                     <div className="top-nav__actions">
+                        <div className="top-nav__lang" role="group" aria-label="Language">
+                            <button
+                                type="button"
+                                className={lang === 'en' ? 'is-active' : ''}
+                                onClick={() => setLang('en')}
+                                aria-pressed={lang === 'en'}
+                            >
+                                EN
+                            </button>
+                            <button
+                                type="button"
+                                className={lang === 'fr' ? 'is-active' : ''}
+                                onClick={() => setLang('fr')}
+                                aria-pressed={lang === 'fr'}
+                            >
+                                FR
+                            </button>
+                        </div>
+
                         <button
                             type="button"
                             className={`top-nav__icon ${sfxOn ? '' : 'is-muted'}`}
@@ -210,7 +236,7 @@ const TopNav = () => {
 
                 <div className="top-nav__mobile">
                     <button type="button" className={`top-nav__mobile-link ${homeActive ? 'is-active' : ''}`} onClick={goHome}>
-                        Home
+                        {t('nav.home')}
                     </button>
                     {SECTIONS.map(section => (
                         <button
@@ -219,7 +245,7 @@ const TopNav = () => {
                             className={`top-nav__mobile-link ${currentRoom === section.id ? 'is-active' : ''}`}
                             onClick={() => goTo(section.id)}
                         >
-                            {section.label}
+                            {t(`nav.${section.key}`)}
                         </button>
                     ))}
                     <a
@@ -228,7 +254,7 @@ const TopNav = () => {
                         target="_blank"
                         rel="noopener noreferrer"
                     >
-                        View CV
+                        {t('nav.viewCv')}
                     </a>
                 </div>
             </header>

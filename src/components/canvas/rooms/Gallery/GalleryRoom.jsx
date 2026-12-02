@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import gsap from 'gsap';
 import { Observer } from 'gsap/all';
 import { useScene } from '../../../../context/SceneContext';
+import { useLanguage } from '../../../../context/LanguageContext';
 
 gsap.registerPlugin(Observer);
 import { useAchievements } from '../../../../context/AchievementsContext';
@@ -130,6 +131,7 @@ const RIGHT_CROP_AMOUNT = 0.2;
 
 const GalleryRoom = ({ showRoom, onReady, isExiting, isWarmup, projectsData, variant = 'gallery' }) => {
     const { openOverlay, overlayContent, isTeleporting } = useScene();
+    const { t } = useLanguage();
     const { showTutorial, unlockAchievement, hidePopup } = useAchievements();
     const { globalVolume, isMuted } = useAudio();
     const effectiveVolume = isMuted ? 0 : AUDIO_SETTINGS.volume * globalVolume;
@@ -206,14 +208,16 @@ const GalleryRoom = ({ showRoom, onReady, isExiting, isWarmup, projectsData, var
             layout: 'card_details',
             title: project.cardTitle ? project.cardTitle.replace(/\n/g, ' ') : project.title,
             label: isAward
-                ? 'RECOGNITION'
-                : (isExtra ? 'EXTRACURRICULAR' : (variant === 'experience' ? 'EXPERIENCE' : 'PROJECT')),
+                ? t('card.recognition')
+                : (isExtra
+                    ? t('card.extracurricular')
+                    : (variant === 'experience' ? t('card.experience') : t('card.project'))),
             platformConfig: {
                 label: isAward
-                    ? 'AWARD & RECOGNITION'
+                    ? t('card.awardRecognition')
                     : (isExtra
-                        ? 'EXTRACURRICULAR RECORD'
-                        : (variant === 'experience' ? 'EXPERIENCE RECORD' : 'PROJECT DOSSIER'))
+                        ? t('card.extracurricularRecord')
+                        : (variant === 'experience' ? t('card.experienceRecord') : t('card.projectDossier')))
             },
             role: project.role,
             period: project.period,
@@ -227,8 +231,8 @@ const GalleryRoom = ({ showRoom, onReady, isExiting, isWarmup, projectsData, var
             certificate: variant === 'awards' ? project.image : null,
             url: project.url || (variant === 'awards' ? project.image : null),
             linkLabel: variant === 'awards'
-                ? 'Open certificate'
-                : (isExtra ? 'View club on LinkedIn' : (isReward ? 'Open certificate' : 'Open project'))
+                ? t('card.openCertificate')
+                : (isExtra ? t('card.viewClub') : (isReward ? t('card.openCertificate') : t('card.openProject')))
         };
     };
 
@@ -1495,10 +1499,10 @@ const ProjectCard = memo(forwardRef(({ index, project, clothespinTexture, curren
                             letterSpacing={0.12}
                         >
                             {variant === 'experience'
-                                ? 'EXPERIENCE RECORD'
+                                ? t('card.experienceRecord')
                                 : (variant === 'extracurricular'
-                                    ? 'EXTRACURRICULAR RECORD'
-                                    : (variant === 'rewards' ? 'AWARD & RECOGNITION' : 'PROJECT DOSSIER'))}
+                                    ? t('card.extracurricularRecord')
+                                    : (variant === 'rewards' ? t('card.awardRecognition') : t('card.projectDossier')))}
                         </Text>
 
                         <mesh position={[0, 0.52, 0]}>
@@ -1545,7 +1549,7 @@ const ProjectCard = memo(forwardRef(({ index, project, clothespinTexture, curren
                             anchorY="middle"
                             letterSpacing={0.1}
                         >
-                            CLICK TO OPEN
+                            {t('card.clickToOpen')}
                         </Text>
                     </group>
                 )}

@@ -40,9 +40,52 @@ export const DOOR_INFO = {
     }
 };
 
+
+const DOOR_INFO_FR = {
+    gallery: {
+        title: 'PROJETS',
+        description: "Découvrez les idées que j'ai transformées en projets réels !",
+        intro: 'Voici quelques réalisations que j’ai construites.',
+        guide: 'Envie de découvrir les projets que j’ai construits ? Cette salle est pour vous !'
+    },
+    experience: {
+        title: 'EXPÉRIENCE',
+        description: 'Envie de découvrir mon parcours professionnel ? Entrez !',
+        intro: 'C’est ici que mes stages et mon travail de terrain prennent vie.',
+        guide: 'Laissez-moi vous montrer mon parcours professionnel, les stages et le travail derrière.'
+    },
+    about: {
+        title: 'À PROPOS',
+        description: 'Découvrez mon histoire, ma formation et ce que j’ai appris en chemin.',
+        intro: 'Un peu sur moi, mes études et ma boîte à outils.',
+        guide: 'Voici un peu plus sur moi, mes études et les technologies que j’aime utiliser.'
+    },
+    rewards: {
+        title: 'RÉCOMPENSES',
+        description: 'Quelques moments dont je suis fière, et les prix qui les accompagnent.',
+        intro: 'Prix, hackathons et distinctions.',
+        guide: 'Quelques moments de prix et de hackathons dont je suis fière.'
+    },
+    extracurricular: {
+        title: 'EXTRA-SCOLAIRE',
+        description: 'Leadership, clubs étudiants et vie en dehors des cours.',
+        intro: 'Les communautés et initiatives qui me tiennent à cœur.',
+        guide: 'C’est ici que je partage les communautés et initiatives qui me tiennent à cœur en dehors des cours.'
+    },
+    contact: {
+        title: 'CONTACT',
+        description: 'Une opportunité ou une idée intéressante ? Discutons !',
+        intro: 'Parlons-en, j’aimerais beaucoup échanger.',
+        guide: 'Une opportunité ou une idée intéressante ? Discutons !'
+    }
+};
+
 // The first stop we recommend to a new visitor (the first door on the left).
 export const RECOMMENDED_ROOM = 'gallery';
 
-export const getDoorInfo = (roomId) => DOOR_INFO[roomId] || null;
+export const getDoorInfo = (roomId, lang = 'en') => {
+    const source = lang === 'fr' ? DOOR_INFO_FR : DOOR_INFO;
+    return source[roomId] || DOOR_INFO[roomId] || null;
+};
 
 export const ROOM_ORDER = ['about', 'gallery', 'experience', 'rewards', 'extracurricular', 'contact'];

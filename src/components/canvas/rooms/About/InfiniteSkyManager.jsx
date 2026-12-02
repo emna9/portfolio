@@ -142,7 +142,7 @@ const AwardButton = ({ onClick, texture, paintedTexture, width, height, position
 
 // Story milestones configuration
 // Each milestone appears once per "story cycle" (4 chunks = 160 units)
-const STORY_CYCLE_LENGTH = 160;
+const STORY_CYCLE_LENGTH = 100;
 
 // === TWARDA LINIA ZANIKANIA DLA MILESTONES (WORLD SPACE) ===
 // Pokój About jest na Z = -25, więc -25 to drzwi pokoju
@@ -231,13 +231,13 @@ const InfiniteSkyManager = ({ scrollProgressRef }) => {
 
                     {/* === AWARDS MILESTONE === */}
                     <AwardsMilestone
-                        z={-(cycleIndex * STORY_CYCLE_LENGTH + 55)}
+                        z={-(cycleIndex * STORY_CYCLE_LENGTH + 43)}
                         scrollProgressRef={scrollProgressRef}
                     />
 
                     {/* === JOURNEY MILESTONE === */}
                     <JourneyMilestone
-                        z={-(cycleIndex * STORY_CYCLE_LENGTH + 95)}
+                        z={-(cycleIndex * STORY_CYCLE_LENGTH + 71)}
                         scrollProgressRef={scrollProgressRef}
                     />
 

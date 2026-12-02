@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import '../../styles/CardDetails.scss';
+import { useLanguage } from '../../context/LanguageContext';
 
 const Ornament = () => (
     <svg className="card-details__ornament" viewBox="0 0 120 18" aria-hidden="true">
@@ -10,6 +11,7 @@ const Ornament = () => (
 );
 
 const CardGallery = ({ images = [], title = '' }) => {
+    const { t } = useLanguage();
     const [index, setIndex] = useState(0);
     if (!images.length) return null;
 
@@ -22,7 +24,7 @@ const CardGallery = ({ images = [], title = '' }) => {
     return (
         <div className="card-details__section card-details__section--gallery">
             <div className="card-details__gallery-head">
-                <h3>Gallery</h3>
+                <h3>{t('card.gallery')}</h3>
                 <span>{safeIndex + 1} / {images.length}</span>
             </div>
             <div className="card-details__gallery-frame">
@@ -35,7 +37,7 @@ const CardGallery = ({ images = [], title = '' }) => {
                     <img
                         src={current}
                         alt={`${title} image ${safeIndex + 1}`}
-                        loading="lazy"
+                        loading="eager"
                         decoding="async"
                     />
                 </a>
@@ -79,6 +81,7 @@ const CardGallery = ({ images = [], title = '' }) => {
 };
 
 const CardDetailsOverlay = ({ content, isOpen, isMobile, onClose }) => {
+    const { t } = useLanguage();
     const closeRef = useRef(null);
     const scrollRef = useRef(null);
 
@@ -154,8 +157,8 @@ const CardDetailsOverlay = ({ content, isOpen, isMobile, onClose }) => {
                             type="button"
                             className="card-details__close"
                             onClick={onClose}
-                            aria-label="Close details"
-                            title="Close (Esc)"
+                            aria-label={t('card.close')}
+                            title={t('card.closeTitle')}
                         >
                             ×
                         </button>
@@ -172,7 +175,7 @@ const CardDetailsOverlay = ({ content, isOpen, isMobile, onClose }) => {
 
                         {highlights.length > 0 && (
                             <div className="card-details__section">
-                                <h3>Highlights</h3>
+                                <h3>{t('card.highlights')}</h3>
                                 <ul className="card-details__bullets">
                                     {highlights.map((item, index) => (
                                         <li key={index}>{item}</li>
@@ -183,7 +186,7 @@ const CardDetailsOverlay = ({ content, isOpen, isMobile, onClose }) => {
 
                         {content.certificate && (
                             <div className="card-details__section card-details__section--certificate">
-                                <h3>Certificate</h3>
+                                <h3>{t('card.certificate')}</h3>
                                 <a
                                     className="card-details__certificate"
                                     href={content.certificate}
@@ -198,7 +201,7 @@ const CardDetailsOverlay = ({ content, isOpen, isMobile, onClose }) => {
                                         decoding="async"
                                     />
                                     <span className="card-details__certificate-caption">
-                                        Click to open the full certificate ↗
+                                        {t('card.clickCertificate')}
                                     </span>
                                 </a>
                             </div>
@@ -212,7 +215,7 @@ const CardDetailsOverlay = ({ content, isOpen, isMobile, onClose }) => {
                                 <div className="card-details__keywords">
                                     {stack.length > 0 && (
                                         <div className="card-details__keyword-group">
-                                            <h4>Stack</h4>
+                                            <h4>{t('card.stack')}</h4>
                                             <div className="card-details__tags">
                                                 {stack.map((item, index) => (
                                                     <span key={index} className="card-details__tag">{item}</span>
@@ -222,7 +225,7 @@ const CardDetailsOverlay = ({ content, isOpen, isMobile, onClose }) => {
                                     )}
                                     {skills.length > 0 && (
                                         <div className="card-details__keyword-group">
-                                            <h4>Skills</h4>
+                                            <h4>{t('card.skills')}</h4>
                                             <div className="card-details__tags">
                                                 {skills.map((item, index) => (
                                                     <span key={index} className="card-details__tag">{item}</span>
@@ -240,7 +243,7 @@ const CardDetailsOverlay = ({ content, isOpen, isMobile, onClose }) => {
                                     target="_blank"
                                     rel="noopener noreferrer"
                                 >
-                                    {content.linkLabel || 'Open project'} ↗
+                                    {content.linkLabel || t('card.openProject')} ↗
                                 </a>
                             )}
                         </footer>

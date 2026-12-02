@@ -2,11 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 import { useScene } from '../../context/SceneContext';
 import { useGuidance } from '../../context/GuidanceContext';
 import { useAchievements, ACHIEVEMENTS } from '../../context/AchievementsContext';
-import { DOOR_INFO, ROOM_ORDER } from '../../data/doorContent';
+import { getDoorInfo, ROOM_ORDER } from '../../data/doorContent';
+import { useLanguage } from '../../context/LanguageContext';
 import { isSfxEnabled, setSfxEnabled, playWelcome } from '../../utils/sfx';
 import '../../styles/Guidance.scss';
-
-const HELP_ROOMS = ROOM_ORDER.map(id => ({ id, ...DOOR_INFO[id] }));
 
 /**
  * HelpPanel - the permanent "never feel lost" interface.
@@ -16,6 +15,8 @@ const HelpPanel = ({ isOpen, onClose }) => {
     const { teleportTo, currentRoom, isTeleporting, requestExit, isInRoom } = useScene();
     const { replayTutorial, pov, togglePov, setHelpOpen } = useGuidance();
     const { completed } = useAchievements();
+    const { lang, t } = useLanguage();
+    const helpRooms = ROOM_ORDER.map(id => ({ id, ...getDoorInfo(id, lang) }));
     const [sfxOn, setSfxOn] = useState(isSfxEnabled);
     const closeRef = useRef(null);
     const panelRef = useRef(null);
@@ -52,18 +53,18 @@ const HelpPanel = ({ isOpen, onClose }) => {
             className={`help-panel ${isOpen ? 'open' : ''}`}
             inert={!isOpen ? true : undefined}
             role="dialog"
-            aria-label="Help and navigation"
+            aria-label={t('help.title')}
             ref={panelRef}
         >
             <div className="help-card">
                 <div className="help-header">
-                    <h3>HELP &amp; GUIDE</h3>
+                    <h3>{t('help.title')}</h3>
                     <button
                         ref={closeRef}
                         type="button"
                         className="help-close"
                         onClick={onClose}
-                        aria-label="Close help"
+                        aria-label={t('help.close')}
                     >
                         <svg viewBox="0 0 24 24" aria-hidden="true">
                             <path d="M18 6L6 18M6 6l12 12" />
@@ -72,9 +73,9 @@ const HelpPanel = ({ isOpen, onClose }) => {
                 </div>
 
                 <section className="help-section">
-                    <h4>Jump to a section</h4>
+                    <h4>{t('help.jump')}</h4>
                     <div className="help-room-grid">
-                        {HELP_ROOMS.map(room => (
+                        {helpRooms.map(room => (
                             <button
                                 key={room.id}
                                 type="button"
@@ -89,18 +90,18 @@ const HelpPanel = ({ isOpen, onClose }) => {
                 </section>
 
                 <section className="help-section">
-                    <h4>How to explore</h4>
+                    <h4>{t('help.how')}</h4>
                     <ul className="help-list">
-                        <li><span className="keycap keycap--tiny">↑</span><span className="keycap keycap--tiny">W</span> walk forward</li>
-                        <li><span className="keycap keycap--tiny">↓</span><span className="keycap keycap--tiny">S</span> walk backward</li>
-                        <li><span className="keycap keycap--tiny">ENTER</span> opens the door you are facing</li>
-                        <li><span className="keycap keycap--tiny">ESC</span> leaves a room or closes a panel</li>
-                        <li>The path is one straight line down the middle of the house.</li>
+                        <li><span className="keycap keycap--tiny">↑</span><span className="keycap keycap--tiny">W</span> {t('help.forward')}</li>
+                        <li><span className="keycap keycap--tiny">↓</span><span className="keycap keycap--tiny">S</span> {t('help.backward')}</li>
+                        <li><span className="keycap keycap--tiny">ENTER</span> {t('help.enter')}</li>
+                        <li><span className="keycap keycap--tiny">ESC</span> {t('help.esc')}</li>
+                        <li>{t('help.path')}</li>
                     </ul>
                 </section>
 
                 <section className="help-section">
-                    <h4>Comfort</h4>
+                    <h4>{t('help.comfort')}</h4>
                     <button
                         type="button"
                         className={`help-toggle ${pov ? 'is-on' : ''}`}
@@ -108,8 +109,8 @@ const HelpPanel = ({ isOpen, onClose }) => {
                         aria-pressed={pov}
                     >
                         <span className="help-toggle__dot" aria-hidden="true" />
-                        <span>First-person eye level</span>
-                        <span className="help-toggle__state">{pov ? 'On' : 'Off'}</span>
+                        <span>{t('help.eyeLevel')}</span>
+                        <span className="help-toggle__state">{pov ? t('help.on') : t('help.off')}</span>
                     </button>
                     <button
                         type="button"
@@ -123,23 +124,23 @@ const HelpPanel = ({ isOpen, onClose }) => {
                         aria-pressed={sfxOn}
                     >
                         <span className="help-toggle__dot" aria-hidden="true" />
-                        <span>Sound effects</span>
-                        <span className="help-toggle__state">{sfxOn ? 'On' : 'Off'}</span>
+                        <span>{t('help.sound')}</span>
+                        <span className="help-toggle__state">{sfxOn ? t('help.on') : t('help.off')}</span>
                     </button>
                     <p className="help-note">
-                        Music stays off. Footsteps, doors and the welcome chime can be muted here.
+                        {t('help.note')}
                     </p>
                 </section>
 
                 <section className="help-section">
-                    <h4>Shortcuts</h4>
+                    <h4>{t('help.shortcuts')}</h4>
                     <div className="help-actions">
                         <button
                             type="button"
                             className="help-action"
                             onClick={() => { onClose?.(); replayTutorial(); }}
                         >
-                            Replay introduction
+                            {t('help.replay')}
                         </button>
                         <a
                             className="help-action help-action--cv"
@@ -147,7 +148,7 @@ const HelpPanel = ({ isOpen, onClose }) => {
                             target="_blank"
                             rel="noopener noreferrer"
                         >
-                            View / download CV
+                            {t('help.cv')}
                         </a>
                         {isInRoom && (
                             <button
